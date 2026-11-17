@@ -20,6 +20,15 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Tienda', path: '/tienda' },
   { label: 'Descuentos exclusivos', path: '/descuentos' },
   { label: 'Reservas', path: '/reservas' },
+  {
+    label: 'Finanzas',
+    children: [
+      { label: 'Gastos', path: '/finanzas/gastos' },
+      { label: 'Honorarios profesores', path: '/finanzas/honorarios' },
+      { label: 'Asistencia', path: '/finanzas/asistencia' },
+      { label: 'Reporte mensual', path: '/finanzas/reporte' },
+    ],
+  },
 ];
 
 export default function Sidebar() {

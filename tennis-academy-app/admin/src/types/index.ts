@@ -17,6 +17,9 @@ export interface Coach {
   email?: string;
   specialty: CoachSpecialty;
   active: boolean;
+  monthlySalary?: number; // sueldo fijo mensual (CLP)
+  ratePerClass?: number; // lo que se le paga por cada clase particular dictada (CLP)
+  ratePerGroupMonthly?: number; // lo que se le paga por mes por cada grupo asignado (CLP)
 }
 
 export type Level = 'principiante' | 'intermedio' | 'avanzado';
@@ -58,6 +61,8 @@ export interface Booking {
   slotId: string;
   status: BookingStatus;
   paymentId?: string;
+  packageId?: string;
+  attended?: boolean;
   createdAt: any;
 }
 
@@ -90,4 +95,42 @@ export interface ClassPackage {
   validityDays: number;
   description?: string;
   active: boolean;
+}
+
+// --- Administracion interna: gastos, honorarios y asistencia ---
+
+export type ExpenseCategory = 'canchas' | 'cuerdas' | 'pelotas' | 'sueldos' | 'adicionales' | 'otro';
+
+export const EXPENSE_CATEGORY_LABEL: Record<ExpenseCategory, string> = {
+  canchas: 'Canchas',
+  cuerdas: 'Cuerdas',
+  pelotas: 'Pelotas',
+  sueldos: 'Sueldos',
+  adicionales: 'Adicionales',
+  otro: 'Otro',
+};
+
+export interface Expense {
+  id: string;
+  category: ExpenseCategory;
+  description: string;
+  amount: number;
+  date: string; // YYYY-MM-DD, el dia en que se genero el gasto
+  month: string; // YYYY-MM, para agrupar por mes sin reparsear "date"
+  createdAt: number;
+}
+
+// Asistencia de un alumno a una clase grupal en un dia puntual (las clases
+// particulares usan el campo "attended" directo en el documento de la reserva,
+// ya que ahi un classSlot = una fecha unica; los grupos en cambio se repiten
+// semana a semana con el mismo documento, asi que necesitan un registro por dia).
+export interface GroupAttendanceRecord {
+  id: string;
+  groupId: string;
+  groupName: string;
+  date: string; // YYYY-MM-DD
+  studentId: string;
+  studentName: string;
+  present: boolean;
+  createdAt: number;
 }

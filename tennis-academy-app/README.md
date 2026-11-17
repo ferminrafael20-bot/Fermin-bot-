@@ -37,6 +37,8 @@ tennis-academy-app/
 | `coaches/{id}` | directorio de profesores (nombre, contacto, especialidad, activo) |
 | `classPackages/{id}` | catalogo de paquetes de clases comprables (cantidad de clases, precio, vigencia) |
 | `userPackages/{id}` | paquete ya comprado por un alumno (creditos usados/restantes, vencimiento) |
+| `expenses/{id}` | gasto interno de la academia (canchas, cuerdas, pelotas, sueldos, adicionales, etc) |
+| `groupAttendance/{id}` | asistencia de un alumno a una clase grupal en un dia puntual |
 
 Las reglas de seguridad (`firestore.rules`) impiden que un usuario escriba
 directamente su rol, su suscripcion o el resultado de un pago: todo eso lo
@@ -93,10 +95,15 @@ npm run dev             # abre http://localhost:5173
 ```
 Menu lateral colapsable (se puede achicar a solo iconos con el boton ◀/▶):
 - **Clases** → submenu *Clases grupales* (`trainingGroups`), *Clases particulares* (`classSlots`) y *Paquetes de clases* (`classPackages`): crear, editar, cancelar o eliminar clases/grupos asignando un profesor del directorio, y administrar el catalogo de paquetes (cantidad de clases, precio, dias de validez) que los alumnos compran desde la app y despues van agendando -- eligiendo dia y horario entre las clases particulares abiertas -- hasta gastar sus creditos.
-- **Profesores** (sin submenu): alta/edicion/baja del directorio de profesores -- nombre, foto, contacto, especialidad (particulares/grupales/ambas) y activo/inactivo.
+- **Profesores** (sin submenu): alta/edicion/baja del directorio de profesores -- nombre, foto, contacto, especialidad (particulares/grupales/ambas), activo/inactivo, y su sueldo fijo mensual + lo que se le paga por clase particular dictada y por grupo asignado (usado por "Honorarios profesores").
 - **Tienda**: dispara el scraper de Mercado Libre por termino de busqueda y permite quitar un producto mal traido.
 - **Descuentos exclusivos**: alta/edicion/baja de marcas afiliadas (nombre, codigo, % de descuento).
 - **Reservas**: listado de todas las reservas con alumno, clase y estado; permite cancelar la reserva de cualquier alumno (por ejemplo, si avisa por telefono).
+- **Finanzas** → submenu:
+  - *Gastos*: calculadora de canchas mensuales (precio x cancha, canchas a usar, dias del mes) que arma el gasto automaticamente, mas una planilla general de gastos por categoria (canchas, cuerdas, pelotas, sueldos, adicionales, otro).
+  - *Honorarios profesores*: por mes, calcula cuanto se le debe a cada profesor (sueldo fijo + clases particulares dictadas ese mes x su tarifa + grupos asignados x su tarifa mensual).
+  - *Asistencia*: marca dia a dia que alumnos asistieron a cada clase particular o grupal; para los grupos tambien muestra cuantas clases tomo cada alumno en el mes (util si se cobra por asistencia en vez de mensualidad fija).
+  - *Reporte mensual*: resumen de gastos + honorarios del mes elegido, con una recomendacion automatica de en que categoria conviene gastar menos, y un boton para descargar todo en un Excel (.xlsx) con una hoja por seccion.
 
 Solo puede entrar una cuenta cuyo documento `users/{uid}` tenga `role: "admin"` o
 `role: "coach"` -- cualquier otra cuenta ve un mensaje de "No autorizado" al

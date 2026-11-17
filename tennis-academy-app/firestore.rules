@@ -41,10 +41,10 @@ service cloud.firestore {
     match /bookings/{bookingId} {
       allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isCoach());
       allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      // Moving/cancelling your own booking is allowed; payment/status fields are
-      // only ever written by Cloud Functions using the Admin SDK (which bypasses rules).
-      allow update: if isSignedIn() && resource.data.userId == request.auth.uid &&
-        request.resource.data.userId == resource.data.userId;
+      // Moving/cancelling your own booking goes through Cloud Functions (Admin SDK,
+      // bypasses these rules) -- no client code writes a booking directly. Only a
+      // coach/admin can, from the admin panel, to mark attendance.
+      allow update: if isCoach();
       allow delete: if isAdmin();
     }
 
@@ -95,6 +95,17 @@ service cloud.firestore {
     match /userPackages/{userPackageId} {
       allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
       allow write: if false;
+    }
+
+    // --- Internal expense ledger (canchas, cuerdas, pelotas, sueldos, etc). Admin only. ---
+    match /expenses/{expenseId} {
+      allow read, write: if isAdmin();
+    }
+
+    // --- Daily attendance for a training group's session (a coach takes attendance
+    // for the group they teach; an admin can edit/fix any of them). ---
+    match /groupAttendance/{attendanceId} {
+      allow read, write: if isCoach();
     }
   }
 }

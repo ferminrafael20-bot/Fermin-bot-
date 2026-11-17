@@ -10,7 +10,16 @@ const SPECIALTY_LABEL: Record<CoachSpecialty, string> = {
   ambas: 'Particulares y grupales',
 };
 
-const EMPTY_FORM = { name: '', phone: '', email: '', photoUrl: '', specialty: 'ambas' as CoachSpecialty };
+const EMPTY_FORM = {
+  name: '',
+  phone: '',
+  email: '',
+  photoUrl: '',
+  specialty: 'ambas' as CoachSpecialty,
+  monthlySalary: 0,
+  ratePerClass: 0,
+  ratePerGroupMonthly: 0,
+};
 
 export default function ProfesoresPage() {
   const [coaches, setCoaches] = useState<Coach[]>([]);
@@ -42,6 +51,9 @@ export default function ProfesoresPage() {
       email: coach.email ?? '',
       photoUrl: coach.photoUrl ?? '',
       specialty: coach.specialty,
+      monthlySalary: coach.monthlySalary ?? 0,
+      ratePerClass: coach.ratePerClass ?? 0,
+      ratePerGroupMonthly: coach.ratePerGroupMonthly ?? 0,
     });
     setShowForm(true);
   };
@@ -150,6 +162,38 @@ export default function ProfesoresPage() {
                 <option value="individual">Solo clases particulares</option>
                 <option value="grupal">Solo clases grupales</option>
               </select>
+            </div>
+            <p style={{ fontSize: 12, color: 'var(--color-text-muted)', marginTop: -4, marginBottom: 8 }}>
+              Estos valores se usan para calcular sus honorarios mensuales (ver "Honorarios profesores").
+            </p>
+            <div className="field">
+              <label>Sueldo fijo mensual (CLP)</label>
+              <input
+                type="number"
+                min={0}
+                value={form.monthlySalary}
+                onChange={(e) => setForm({ ...form, monthlySalary: Number(e.target.value) })}
+              />
+            </div>
+            <div style={{ display: 'flex', gap: 12 }}>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Pago por clase particular (CLP)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.ratePerClass}
+                  onChange={(e) => setForm({ ...form, ratePerClass: Number(e.target.value) })}
+                />
+              </div>
+              <div className="field" style={{ flex: 1 }}>
+                <label>Pago por grupo al mes (CLP)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.ratePerGroupMonthly}
+                  onChange={(e) => setForm({ ...form, ratePerGroupMonthly: Number(e.target.value) })}
+                />
+              </div>
             </div>
             <button className="btn" type="submit" disabled={saving} style={{ width: '100%', marginTop: 8 }}>
               {saving ? 'Guardando...' : 'Guardar'}
