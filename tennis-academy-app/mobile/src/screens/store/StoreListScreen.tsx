@@ -24,7 +24,7 @@ export default function StoreListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1b5e20" />
+        <ActivityIndicator size="large" color="#9e65d6" />
       </View>
     );
   }
@@ -71,5 +71,5 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: 120, borderRadius: 8, marginBottom: 8, backgroundColor: '#eee' },
   title: { fontSize: 13, fontWeight: '600', marginBottom: 4 },
-  price: { fontSize: 14, fontWeight: '700', color: '#1b5e20' },
+  price: { fontSize: 14, fontWeight: '700', color: '#9e65d6' },
 });

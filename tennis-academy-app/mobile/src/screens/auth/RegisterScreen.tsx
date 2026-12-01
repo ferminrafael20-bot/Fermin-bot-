@@ -70,7 +70,7 @@ export default function RegisterScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#fff' },
-  title: { fontSize: 24, fontWeight: '700', color: '#1b5e20', textAlign: 'center', marginBottom: 32 },
+  title: { fontSize: 24, fontWeight: '700', color: '#9e65d6', textAlign: 'center', marginBottom: 32 },
   input: {
     borderWidth: 1,
     borderColor: '#ccc',
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     fontSize: 16,
   },
-  button: { backgroundColor: '#1b5e20', borderRadius: 8, padding: 14, marginTop: 8 },
+  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14, marginTop: 8 },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600', fontSize: 16 },
-  link: { color: '#1b5e20', textAlign: 'center', marginTop: 20 },
+  link: { color: '#9e65d6', textAlign: 'center', marginTop: 20 },
 });

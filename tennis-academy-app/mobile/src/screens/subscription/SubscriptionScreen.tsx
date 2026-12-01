@@ -94,7 +94,7 @@ export default function SubscriptionScreen({ navigation }: Props) {
             </View>
           ))}
           <Text style={styles.sectionTitle}>Marcas afiliadas</Text>
-          {loading && <ActivityIndicator color="#1b5e20" />}
+          {loading && <ActivityIndicator color="#9e65d6" />}
         </View>
       }
       ListEmptyComponent={
@@ -119,8 +119,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
   title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
   detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#1b5e20', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#1b5e20', borderRadius: 8, padding: 10 },
+  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
+  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
   dangerButton: { backgroundColor: '#b71c1c', borderRadius: 8, padding: 10 },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
 });

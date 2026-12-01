@@ -1,8 +1,23 @@
-# Academia de Tenis - App
+# RD Tennis Academy - App
 
-App movil (Android/iOS) para una academia de tenis: reservar y pagar clases,
+App movil (Android/iOS) para RD Tennis Academy: reservar y pagar clases,
 mover una clase ya reservada, anotarse en grupos de entrenamiento, suscribirse
 para obtener descuentos, y una tienda con productos traidos desde Mercado Libre.
+
+## Marca
+
+- **Nombre**: RD Tennis Academy.
+- **Colores corporativos**: morado `#9e65d6` (primario), verde lima `#c3d925`
+  (secundario), negro `#000000` y blanco `#ffffff` -- ya aplicados en la app
+  movil y el panel de administracion (antes eran verde).
+- **Logo**: el escudo con las letras "RD" entrelazadas, en `mobile/assets/`
+  (icono, splash, icono adaptativo de Android) y `admin/src/assets/logo.png`
+  (sidebar) / `admin/public/favicon.png`.
+- **Tipografias del manual de marca** (logo: "High Cruiser", texto: "Helios
+  Extended") **no estan aplicadas todavia** -- son fuentes pagas/no estandar
+  que no vienen en Google Fonts, asi que hace falta el archivo de la fuente
+  (.ttf/.otf, con su licencia) para poder empaquetarlas en la app. Mientras
+  tanto la app usa la tipografia por defecto del sistema.
 
 ## Arquitectura
 

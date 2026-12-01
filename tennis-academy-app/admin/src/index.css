@@ -4,8 +4,10 @@
   --color-border: #e0e0e0;
   --color-text: #1a1a1a;
   --color-text-muted: #666666;
-  --color-primary: #1b5e20;
-  --color-primary-dark: #124015;
+  --color-primary: #9e65d6;
+  --color-primary-dark: #702fb0;
+  --color-primary-light: #ede3f7;
+  --color-secondary: #c3d925;
   --color-danger: #b71c1c;
   --sidebar-width-expanded: 240px;
   --sidebar-width-collapsed: 64px;
@@ -120,10 +122,10 @@ th {
   font-weight: 600;
 }
 
-.badge-open { background: #e8f5e9; color: #1b5e20; }
+.badge-open { background: var(--color-primary-light); color: var(--color-primary-dark); }
 .badge-full { background: #fff3e0; color: #e65100; }
 .badge-cancelled { background: #ffebee; color: #b71c1c; }
-.badge-confirmed { background: #e8f5e9; color: #1b5e20; }
+.badge-confirmed { background: var(--color-primary-light); color: var(--color-primary-dark); }
 .badge-pending { background: #fff3e0; color: #e65100; }
 
 .page-header {

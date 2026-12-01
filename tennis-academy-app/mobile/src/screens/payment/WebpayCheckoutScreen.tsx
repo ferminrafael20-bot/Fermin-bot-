@@ -56,7 +56,7 @@ export default function WebpayCheckoutScreen({ route, navigation }: Props) {
         startInLoadingState
         renderLoading={() => (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#1b5e20" />
+            <ActivityIndicator size="large" color="#9e65d6" />
           </View>
         )}
       />

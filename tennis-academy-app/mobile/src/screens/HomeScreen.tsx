@@ -40,6 +40,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     elevation: 2,
   },
-  cardTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8, color: '#1b5e20' },
+  cardTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8, color: '#9e65d6' },
   cardBody: { fontSize: 14, color: '#333', marginBottom: 4 },
 });

@@ -61,7 +61,7 @@ export default function MyBookingsScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1b5e20" />
+        <ActivityIndicator size="large" color="#9e65d6" />
       </View>
     );
   }
@@ -108,8 +108,8 @@ const styles = StyleSheet.create({
   detail: { fontSize: 13, color: '#555', marginBottom: 10 },
   row: { flexDirection: 'row', gap: 10 },
   button: { flex: 1, borderRadius: 8, padding: 10 },
-  secondaryButton: { backgroundColor: '#e8f5e9' },
-  secondaryButtonText: { color: '#1b5e20', textAlign: 'center', fontWeight: '600' },
+  secondaryButton: { backgroundColor: '#ede3f7' },
+  secondaryButtonText: { color: '#9e65d6', textAlign: 'center', fontWeight: '600' },
   dangerButton: { backgroundColor: '#b71c1c' },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
 });

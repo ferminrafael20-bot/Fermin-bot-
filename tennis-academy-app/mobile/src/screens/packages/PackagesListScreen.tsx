@@ -43,7 +43,7 @@ export default function PackagesListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1b5e20" />
+        <ActivityIndicator size="large" color="#9e65d6" />
       </View>
     );
   }
@@ -86,13 +86,13 @@ export default function PackagesListScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#f5f5f5' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  myPackagesButton: { padding: 14, backgroundColor: '#e8f5e9' },
-  myPackagesText: { textAlign: 'center', color: '#1b5e20', fontWeight: '600' },
+  myPackagesButton: { padding: 14, backgroundColor: '#ede3f7' },
+  myPackagesText: { textAlign: 'center', color: '#9e65d6', fontWeight: '600' },
   empty: { textAlign: 'center', color: '#777', marginTop: 40 },
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
   title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
   detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#1b5e20', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#1b5e20', borderRadius: 8, padding: 10 },
+  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
+  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
 });

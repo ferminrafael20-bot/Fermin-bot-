@@ -44,7 +44,7 @@ export default function MoveBookingScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1b5e20" />
+        <ActivityIndicator size="large" color="#9e65d6" />
       </View>
     );
   }
@@ -83,5 +83,5 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
   title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
   detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  action: { fontSize: 14, color: '#1b5e20', fontWeight: '600', marginTop: 8 },
+  action: { fontSize: 14, color: '#9e65d6', fontWeight: '600', marginTop: 8 },
 });

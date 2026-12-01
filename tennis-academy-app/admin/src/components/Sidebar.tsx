@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { NavLink } from 'react-router-dom';
+import logo from '@/assets/logo.png';
 
 interface NavItem {
   label: string;
@@ -51,7 +52,14 @@ export default function Sidebar() {
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: expanded ? 'space-between' : 'center', padding: '16px 12px' }}>
-        {expanded && <strong style={{ color: 'var(--color-primary)', fontSize: 15 }}>Academia de Tenis</strong>}
+        {expanded && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <img src={logo} alt="RD Tennis Academy" style={{ height: 32, width: 'auto' }} />
+            <strong style={{ color: 'var(--color-primary)', fontSize: 14, lineHeight: 1.2 }}>
+              RD Tennis Academy
+            </strong>
+          </div>
+        )}
         <button
           className="btn-secondary"
           onClick={() => setExpanded((v) => !v)}

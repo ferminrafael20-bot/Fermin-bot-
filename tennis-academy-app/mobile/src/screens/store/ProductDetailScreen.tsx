@@ -48,7 +48,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#1b5e20" />
+        <ActivityIndicator size="large" color="#9e65d6" />
       </View>
     );
   }
@@ -85,9 +85,9 @@ const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   image: { width: '100%', height: 260, backgroundColor: '#eee' },
   title: { fontSize: 20, fontWeight: '700', marginBottom: 8 },
-  price: { fontSize: 22, fontWeight: '700', color: '#1b5e20', marginBottom: 12 },
+  price: { fontSize: 22, fontWeight: '700', color: '#9e65d6', marginBottom: 12 },
   detail: { fontSize: 14, color: '#555', marginBottom: 4 },
   sourceNote: { fontSize: 12, color: '#999', marginTop: 8, marginBottom: 20 },
-  button: { backgroundColor: '#1b5e20', borderRadius: 8, padding: 14 },
+  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14 },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600', fontSize: 16 },
 });

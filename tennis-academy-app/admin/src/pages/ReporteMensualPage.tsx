@@ -130,7 +130,7 @@ export default function ReporteMensualPage() {
     ]);
     XLSX.utils.book_append_sheet(wb, wsResumen, 'Resumen');
 
-    XLSX.writeFile(wb, `academia-tenis-reporte-${month}.xlsx`);
+    XLSX.writeFile(wb, `rd-tennis-academy-reporte-${month}.xlsx`);
   };
 
   return (
