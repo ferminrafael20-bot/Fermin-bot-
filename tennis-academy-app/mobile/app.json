@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "RD Tennis Academy",
+    "slug": "academia-tenis-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "academiatenis",
+    "icon": "./assets/icon.png",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.academiatenis.app"
+    },
+    "android": {
+      "package": "com.academiatenis.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "plugins": [],
+    "extra": {
+      "eas": {
+        "projectId": "REEMPLAZAR_CON_TU_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
