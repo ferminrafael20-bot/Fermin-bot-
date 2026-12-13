@@ -34,7 +34,7 @@ def generate_sample_ohlcv(periods: int = 500, start_price: float = 100.0,
                            seed: int | None = None) -> pd.DataFrame:
     """Genera velas de 5 minutos sintéticas (random walk) para demos y tests."""
     rng = np.random.default_rng(seed)
-    minutes = pd.date_range(end=pd.Timestamp.utcnow().floor("5min"), periods=periods, freq="5min")
+    minutes = pd.date_range(end=pd.Timestamp.now("UTC").floor("5min"), periods=periods, freq="5min")
 
     returns = rng.normal(loc=0.0, scale=0.002, size=periods)
     close = start_price * np.cumprod(1 + returns)
