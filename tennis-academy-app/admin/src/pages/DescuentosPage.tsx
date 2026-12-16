@@ -4,7 +4,7 @@ import { db } from '@/firebase/config';
 import { AffiliatedBrand } from '@/types';
 import Modal from '@/components/Modal';
 
-const EMPTY_FORM = { name: '', code: '', discountPercent: 10, description: '', logoUrl: '' };
+const EMPTY_FORM = { name: '', code: '', discountPercent: 10, description: '', logoUrl: '', websiteUrl: '' };
 
 export default function DescuentosPage() {
   const [brands, setBrands] = useState<AffiliatedBrand[]>([]);
@@ -36,6 +36,7 @@ export default function DescuentosPage() {
       discountPercent: brand.discountPercent,
       description: brand.description ?? '',
       logoUrl: brand.logoUrl ?? '',
+      websiteUrl: brand.websiteUrl ?? '',
     });
     setShowForm(true);
   };
@@ -134,6 +135,18 @@ export default function DescuentosPage() {
               <label>Logo (URL, opcional)</label>
               <input value={form.logoUrl} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
             </div>
+            <div className="field">
+              <label>Sitio web de la marca (opcional)</label>
+              <input
+                placeholder="https://..."
+                value={form.websiteUrl}
+                onChange={(e) => setForm({ ...form, websiteUrl: e.target.value })}
+              />
+            </div>
+            <p style={{ color: 'var(--color-text-muted)', fontSize: 12, marginTop: -8 }}>
+              Si completas el sitio web, en la app se muestra un boton "Visitar tienda" que lleva directo
+              a esa pagina.
+            </p>
             <button className="btn" type="submit" disabled={saving} style={{ width: '100%', marginTop: 8 }}>
               {saving ? 'Guardando...' : 'Guardar'}
             </button>

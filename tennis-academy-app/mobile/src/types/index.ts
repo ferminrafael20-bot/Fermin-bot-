@@ -59,6 +59,7 @@ export interface AffiliatedBrand {
   discountPercent: number;
   code: string;
   description?: string;
+  websiteUrl?: string;
 }
 
 export interface SubscriptionInfo {

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Linking } from 'react-native';
 import { collection, onSnapshot } from 'firebase/firestore';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
@@ -43,6 +43,12 @@ export default function SubscriptionScreen({ navigation }: Props) {
     } finally {
       setBusyPlan(null);
     }
+  };
+
+  const handleVisitWebsite = (url: string) => {
+    Linking.openURL(url).catch(() =>
+      Alert.alert('No se pudo abrir el enlace', 'Intenta nuevamente.')
+    );
   };
 
   const handleCancel = () => {
@@ -104,6 +110,11 @@ export default function SubscriptionScreen({ navigation }: Props) {
           {item.description ? <Text style={styles.detail}>{item.description}</Text> : null}
           <Text style={styles.detail}>Codigo de descuento: {item.code}</Text>
           <Text style={styles.price}>{item.discountPercent}% de descuento</Text>
+          {item.websiteUrl ? (
+            <TouchableOpacity style={styles.button} onPress={() => handleVisitWebsite(item.websiteUrl!)}>
+              <Text style={styles.buttonText}>Visitar tienda</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
     />

@@ -1,8 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '@/context/AuthContext';
+import { ProfileStackParamList } from '@/navigation/ProfileNavigator';
 
-export default function ProfileScreen() {
+type Props = NativeStackScreenProps<ProfileStackParamList, 'Profile'>;
+
+export default function ProfileScreen({ navigation }: Props) {
   const { profile, firebaseUser, signOut } = useAuth();
 
   const handleSignOut = () => {
@@ -21,6 +25,13 @@ export default function ProfileScreen() {
         <Text style={styles.detail}>Rol: {profile?.role ?? 'student'}</Text>
       </View>
 
+      <TouchableOpacity
+        style={styles.historyButton}
+        onPress={() => navigation.navigate('PaymentHistory')}
+      >
+        <Text style={styles.historyButtonText}>Historial de pagos</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity style={styles.button} onPress={handleSignOut}>
         <Text style={styles.buttonText}>Cerrar sesion</Text>
       </TouchableOpacity>
@@ -33,6 +44,8 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 12, padding: 20, marginBottom: 20, elevation: 2 },
   name: { fontSize: 20, fontWeight: '700', marginBottom: 6 },
   detail: { fontSize: 14, color: '#555', marginBottom: 4 },
+  historyButton: { backgroundColor: '#ede3f7', borderRadius: 8, padding: 14, marginBottom: 12 },
+  historyButtonText: { color: '#9e65d6', textAlign: 'center', fontWeight: '600' },
   button: { backgroundColor: '#b71c1c', borderRadius: 8, padding: 14 },
   buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
 });

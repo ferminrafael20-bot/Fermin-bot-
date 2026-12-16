@@ -53,6 +53,10 @@ export default function LoginScreen({ navigation }: Props) {
         <Text style={styles.buttonText}>{submitting ? 'Ingresando...' : 'Ingresar'}</Text>
       </TouchableOpacity>
 
+      <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+        <Text style={styles.link}>Olvidaste tu contrasena?</Text>
+      </TouchableOpacity>
+
       <TouchableOpacity onPress={() => navigation.navigate('Register')}>
         <Text style={styles.link}>No tienes cuenta? Registrate</Text>
       </TouchableOpacity>
