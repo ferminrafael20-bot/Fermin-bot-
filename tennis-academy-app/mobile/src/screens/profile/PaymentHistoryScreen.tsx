@@ -25,12 +25,14 @@ const STATUS_LABELS: Record<PaymentStatus, string> = {
   pending: 'Pendiente',
   authorized: 'Aprobado',
   failed: 'Rechazado',
+  refunded: 'Reembolsado',
 };
 
 const STATUS_COLORS: Record<PaymentStatus, string> = {
   pending: '#b8860b',
   authorized: '#2e7d32',
   failed: '#b71c1c',
+  refunded: '#555',
 };
 
 export default function PaymentHistoryScreen() {

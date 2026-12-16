@@ -21,6 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Tienda', path: '/tienda' },
   { label: 'Descuentos exclusivos', path: '/descuentos' },
   { label: 'Reservas', path: '/reservas' },
+  { label: 'Pagos', path: '/pagos' },
   {
     label: 'Finanzas',
     children: [

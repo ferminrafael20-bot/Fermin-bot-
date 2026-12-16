@@ -10,3 +10,8 @@ export const adminCancelBooking = httpsCallable<{ bookingId: string }, { ok: tru
   functions,
   'adminCancelBooking'
 );
+
+export const refundPayment = httpsCallable<{ paymentId: string }, { ok: true }>(
+  functions,
+  'refundPayment'
+);

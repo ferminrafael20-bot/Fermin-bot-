@@ -8,5 +8,5 @@ export { bookClass, moveBooking, cancelBooking, adminCancelBooking, releaseExpir
 export { joinTrainingGroup, leaveTrainingGroup } from './groups';
 export { cancelSubscription } from './subscriptions';
 export { scheduleClassFromPackage } from './classPackages';
-export { createPaymentPreference, mercadoPagoWebhook, paymentReturn } from './payments';
+export { createPaymentPreference, mercadoPagoWebhook, paymentReturn, refundPayment } from './payments';
 export { refreshStoreProducts, refreshStoreProductsScheduled } from './scraper';

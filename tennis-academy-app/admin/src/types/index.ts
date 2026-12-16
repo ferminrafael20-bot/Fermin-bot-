@@ -66,6 +66,19 @@ export interface Booking {
   createdAt: any;
 }
 
+export type PaymentPurpose = 'class' | 'group' | 'store' | 'subscription' | 'classPackage';
+export type PaymentStatus = 'pending' | 'authorized' | 'failed' | 'refunded';
+
+export interface Payment {
+  id: string;
+  userId: string;
+  purpose: PaymentPurpose;
+  purposeId: string;
+  amount: number;
+  status: PaymentStatus;
+  createdAt: any;
+}
+
 export interface AffiliatedBrand {
   id: string;
   name: string;

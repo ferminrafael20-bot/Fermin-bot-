@@ -91,7 +91,7 @@ export interface PaymentPreferenceResponse {
   paymentId: string;
 }
 
-export type PaymentStatus = 'pending' | 'authorized' | 'failed';
+export type PaymentStatus = 'pending' | 'authorized' | 'failed' | 'refunded';
 
 // --- Paquetes de clases (se compran una vez y se van agendando clase por clase) ---
 export interface ClassPackage {

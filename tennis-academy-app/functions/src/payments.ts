@@ -2,7 +2,7 @@ import { onCall, HttpsError, onRequest } from 'firebase-functions/v2/https';
 import { logger } from 'firebase-functions';
 import { db } from './firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { Preference, Payment } from 'mercadopago';
+import { Preference, Payment, PaymentRefund } from 'mercadopago';
 import { activateSubscription, getSubscriptionPrice } from './subscriptions';
 import { activateClassPackage } from './classPackages';
 import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
@@ -223,6 +223,90 @@ export const mercadoPagoWebhook = onRequest(async (req, res) => {
     logger.error('Error procesando webhook de Mercado Pago', err);
     res.status(500).send('error');
   }
+});
+
+// Deshace los efectos de applyPaymentOutcome cuando un admin reembolsa un pago ya
+// aprobado. No se puede deshacer todo perfectamente (p.ej. clases ya tomadas de un
+// paquete), asi que esto libera lo que todavia es reversible y deja constancia del
+// estado para que la academia resuelva manualmente los casos especiales.
+async function reversePaymentOutcome(purpose: Purpose, purposeId: string, uid: string, paymentId: string) {
+  if (purpose === 'class') {
+    const bookingRef = db.collection('bookings').doc(purposeId);
+    await db.runTransaction(async (tx) => {
+      const bookingSnap = await tx.get(bookingRef);
+      if (!bookingSnap.exists) return;
+      const booking = bookingSnap.data() as any;
+      const slotRef = db.collection('classSlots').doc(booking.slotId);
+      const slotSnap = await tx.get(slotRef);
+      if (slotSnap.exists) {
+        const slot = slotSnap.data() as any;
+        const bookedBy = (slot.bookedBy || []).filter((id: string) => id !== uid);
+        tx.update(slotRef, { bookedBy, status: slot.status === 'cancelled' ? 'cancelled' : 'open' });
+      }
+      tx.update(bookingRef, { status: 'cancelled' });
+    });
+  } else if (purpose === 'group') {
+    const groupRef = db.collection('trainingGroups').doc(purposeId);
+    await db.runTransaction(async (tx) => {
+      const groupSnap = await tx.get(groupRef);
+      if (!groupSnap.exists) return;
+      const group = groupSnap.data() as any;
+      const memberIds = (group.memberIds || []).filter((id: string) => id !== uid);
+      tx.update(groupRef, { memberIds });
+    });
+  } else if (purpose === 'subscription') {
+    const subsSnap = await db
+      .collection('subscriptions')
+      .where('userId', '==', uid)
+      .where('plan', '==', purposeId)
+      .where('status', '==', 'active')
+      .get();
+    await Promise.all(subsSnap.docs.map((d) => d.ref.update({ status: 'cancelled' })));
+    await db.collection('users').doc(uid).update({ subscriptionActive: false });
+  } else if (purpose === 'classPackage') {
+    const packagesSnap = await db.collection('userPackages').where('paymentId', '==', paymentId).get();
+    await Promise.all(
+      packagesSnap.docs.map((d) => d.ref.update({ status: 'cancelled', remainingClasses: 0 }))
+    );
+  } else if (purpose === 'store') {
+    logger.info(`Pago de tienda ${paymentId} reembolsado para producto ${purposeId} de ${uid}`);
+  }
+}
+
+// Reembolso desde el panel de administracion: solo un admin puede reembolsar, y solo un
+// pago que ya esta aprobado. El reembolso real lo hace Mercado Pago (reversa el cobro
+// con el medio de pago original); aqui ademas se deshace lo que la app activo con ese
+// pago (cupo de clase, membresia de grupo, suscripcion o paquete).
+export const refundPayment = onCall<{ paymentId: string }>(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
+
+  const callerSnap = await db.collection('users').doc(uid).get();
+  if (!callerSnap.exists || (callerSnap.data() as any).role !== 'admin') {
+    throw new HttpsError('permission-denied', 'Solo un administrador puede reembolsar un pago.');
+  }
+
+  const { paymentId } = request.data;
+  if (!paymentId) throw new HttpsError('invalid-argument', 'Falta el id del pago.');
+
+  const paymentRef = db.collection('payments').doc(paymentId);
+  const paymentSnap = await paymentRef.get();
+  if (!paymentSnap.exists) throw new HttpsError('not-found', 'Pago no encontrado.');
+  const payment = paymentSnap.data() as any;
+  if (payment.status !== 'authorized') {
+    throw new HttpsError('failed-precondition', 'Solo se puede reembolsar un pago aprobado.');
+  }
+  if (!payment.mpPaymentId) {
+    throw new HttpsError('failed-precondition', 'Este pago no tiene un pago de Mercado Pago asociado.');
+  }
+
+  const client = getMercadoPagoClient();
+  await new PaymentRefund(client).total({ payment_id: payment.mpPaymentId });
+
+  await paymentRef.update({ status: 'refunded', refundedAt: FieldValue.serverTimestamp() });
+  await reversePaymentOutcome(payment.purpose, payment.purposeId, payment.userId, paymentId);
+
+  return { ok: true };
 });
 
 // Punto de retorno publico al que Mercado Pago redirige el navegador del usuario luego

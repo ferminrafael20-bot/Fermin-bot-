@@ -11,6 +11,7 @@ import ProfesoresPage from '@/pages/ProfesoresPage';
 import TiendaPage from '@/pages/TiendaPage';
 import DescuentosPage from '@/pages/DescuentosPage';
 import ReservasPage from '@/pages/ReservasPage';
+import PagosPage from '@/pages/PagosPage';
 import GastosPage from '@/pages/GastosPage';
 import HonorariosPage from '@/pages/HonorariosPage';
 import AsistenciaPage from '@/pages/AsistenciaPage';
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="tienda" element={<TiendaPage />} />
           <Route path="descuentos" element={<DescuentosPage />} />
           <Route path="reservas" element={<ReservasPage />} />
+          <Route path="pagos" element={<PagosPage />} />
           <Route path="finanzas/gastos" element={<GastosPage />} />
           <Route path="finanzas/honorarios" element={<HonorariosPage />} />
           <Route path="finanzas/asistencia" element={<AsistenciaPage />} />
