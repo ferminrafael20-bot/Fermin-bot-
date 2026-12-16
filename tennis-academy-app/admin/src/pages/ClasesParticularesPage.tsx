@@ -135,7 +135,10 @@ export default function ClasesParticularesPage() {
                   <td>{slot.title} <span style={{ color: 'var(--color-text-muted)' }}>({slot.level})</span></td>
                   <td>{slot.date} · {slot.startTime}-{slot.endTime}</td>
                   <td>{slot.coachName}</td>
-                  <td>{slot.bookedBy.length}/{slot.capacity}</td>
+                  <td>
+                    {slot.bookedBy.length}/{slot.capacity}
+                    {slot.waitlist && slot.waitlist.length > 0 ? ` (+${slot.waitlist.length} en espera)` : ''}
+                  </td>
                   <td>${slot.price.toLocaleString('es-CL')}</td>
                   <td><span className={`badge badge-${slot.status}`}>{slot.status}</span></td>
                   <td style={{ display: 'flex', gap: 8 }}>

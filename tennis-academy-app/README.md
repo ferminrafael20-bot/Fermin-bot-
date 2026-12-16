@@ -177,6 +177,15 @@ usuario con `role: "admin"`. Para crear el primero:
   queda retenido por 15 minutos mientras se completa el pago (`pendingHolds` /
   `pendingMemberIds`). Un job programado (`releaseExpiredHolds`) libera esos
   cupos si el usuario abandona el pago sin completarlo.
+- **Lista de espera**: si una clase o grupo esta lleno, en vez de rechazar la
+  reserva la app anota al alumno en `waitlist`. Cuando se libera un cupo --
+  alguien cancela, deja el grupo, su pago falla, se le reembolsa, o su
+  retencion de 15 minutos vence sin pagar -- automaticamente se le da el
+  cupo a quien esta primero en la lista de espera: para una clase se le crea
+  una reserva "pendiente de pago" (visible en "Mis clases" con otros 15
+  minutos para pagar); para un grupo pasa a `pendingMemberIds` (visible como
+  "Pagar ahora" en la pantalla de grupos). Nadie se entera por notificacion
+  push (no hay ese sistema todavia) -- tiene que volver a abrir la app.
 - Los planes de suscripcion (Basico/Plus/Pro, precio y % de descuento) estan
   definidos en `functions/src/subscriptions.ts` y en
   `mobile/src/screens/subscription/SubscriptionScreen.tsx`, no en Firestore.

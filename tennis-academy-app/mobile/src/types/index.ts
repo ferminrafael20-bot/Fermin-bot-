@@ -23,6 +23,7 @@ export interface ClassSlot {
   endTime: string; // HH:mm
   capacity: number;
   bookedBy: string[];
+  waitlist?: string[];
   price: number;
   level: 'principiante' | 'intermedio' | 'avanzado';
   status: 'open' | 'full' | 'cancelled';
@@ -49,6 +50,8 @@ export interface TrainingGroup {
   schedule: string; // e.g. "Lun y Mie 18:00-19:30"
   capacity: number;
   memberIds: string[];
+  pendingMemberIds?: string[];
+  waitlist?: string[];
   monthlyPrice: number;
 }
 

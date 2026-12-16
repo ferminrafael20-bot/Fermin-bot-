@@ -31,9 +31,16 @@ export default function ClassesListScreen({ navigation }: Props) {
     setBookingId(slot.id);
     try {
       const { data } = await bookClass({ slotId: slot.id });
+      if (data.waitlisted) {
+        Alert.alert(
+          'Lista de espera',
+          'Esta clase esta llena. Te anotamos en la lista de espera -- si se libera un cupo, lo veras en "Mis clases" para pagarlo.'
+        );
+        return;
+      }
       const payment = await createPaymentPreference({
         purpose: 'class',
-        purposeId: data.bookingId,
+        purposeId: data.bookingId!,
       });
       navigation.navigate('PaymentCheckout', {
         url: payment.data.url,
@@ -77,14 +84,14 @@ export default function ClassesListScreen({ navigation }: Props) {
             <Text style={styles.price}>${item.price.toLocaleString('es-CL')}</Text>
             <TouchableOpacity
               style={styles.button}
-              disabled={bookingId === item.id || item.bookedBy.length >= item.capacity}
+              disabled={bookingId === item.id}
               onPress={() => handleBook(item)}
             >
               <Text style={styles.buttonText}>
-                {item.bookedBy.length >= item.capacity
-                  ? 'Sin cupos'
-                  : bookingId === item.id
-                  ? 'Reservando...'
+                {bookingId === item.id
+                  ? 'Procesando...'
+                  : item.bookedBy.length >= item.capacity
+                  ? 'Anotarme a lista de espera'
                   : 'Reservar y pagar'}
               </Text>
             </TouchableOpacity>

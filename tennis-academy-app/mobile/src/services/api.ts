@@ -3,10 +3,10 @@ import { functions } from '@/firebase/config';
 import { PaymentPurpose, PaymentPreferenceResponse } from '@/types';
 
 // --- Reservas de clases ---
-export const bookClass = httpsCallable<{ slotId: string }, { bookingId: string }>(
-  functions,
-  'bookClass'
-);
+export const bookClass = httpsCallable<
+  { slotId: string },
+  { bookingId: string | null; waitlisted: boolean }
+>(functions, 'bookClass');
 
 export const moveBooking = httpsCallable<
   { bookingId: string; newSlotId: string },
@@ -19,10 +19,10 @@ export const cancelBooking = httpsCallable<{ bookingId: string }, { ok: true }>(
 );
 
 // --- Grupos de entrenamiento ---
-export const joinTrainingGroup = httpsCallable<{ groupId: string }, { ok: true }>(
-  functions,
-  'joinTrainingGroup'
-);
+export const joinTrainingGroup = httpsCallable<
+  { groupId: string },
+  { ok: true; waitlisted: boolean }
+>(functions, 'joinTrainingGroup');
 
 export const leaveTrainingGroup = httpsCallable<{ groupId: string }, { ok: true }>(
   functions,

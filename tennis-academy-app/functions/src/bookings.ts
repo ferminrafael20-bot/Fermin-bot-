@@ -14,6 +14,7 @@ export const bookClass = onCall<{ slotId: string }>(async (request) => {
 
   const slotRef = db.collection('classSlots').doc(slotId);
   const bookingRef = db.collection('bookings').doc();
+  let waitlisted = false;
 
   await db.runTransaction(async (tx) => {
     const slotSnap = await tx.get(slotRef);
@@ -23,7 +24,16 @@ export const bookClass = onCall<{ slotId: string }>(async (request) => {
 
     const pendingHolds = { ...(slot.pendingHolds || {}) };
     const takenCount = (slot.bookedBy || []).length + Object.keys(pendingHolds).length;
-    if (takenCount >= slot.capacity) throw new HttpsError('resource-exhausted', 'No quedan cupos para esta clase.');
+
+    if (takenCount >= slot.capacity) {
+      const waitlist: string[] = slot.waitlist || [];
+      if ((slot.bookedBy || []).includes(uid) || uid in pendingHolds || waitlist.includes(uid)) {
+        throw new HttpsError('already-exists', 'Ya tienes un lugar o estas en la lista de espera de esta clase.');
+      }
+      tx.update(slotRef, { waitlist: [...waitlist, uid] });
+      waitlisted = true;
+      return;
+    }
 
     pendingHolds[uid] = { bookingId: bookingRef.id, expiresAt: Date.now() + HOLD_DURATION_MS };
 
@@ -39,7 +49,8 @@ export const bookClass = onCall<{ slotId: string }>(async (request) => {
     });
   });
 
-  return { bookingId: bookingRef.id };
+  if (waitlisted) return { bookingId: null, waitlisted: true };
+  return { bookingId: bookingRef.id, waitlisted: false };
 });
 
 export const moveBooking = onCall<{ bookingId: string; newSlotId: string }>(async (request) => {
@@ -103,7 +114,24 @@ async function cancelBookingById(bookingId: string): Promise<void> {
       const pendingHolds = { ...(slot.pendingHolds || {}) };
       delete pendingHolds[booking.userId];
       const bookedBy = (slot.bookedBy || []).filter((id: string) => id !== booking.userId);
-      tx.update(slotRef, { pendingHolds, bookedBy, status: 'open' });
+      const waitlist: string[] = [...(slot.waitlist || [])];
+
+      // Si hay alguien en lista de espera, el cupo que se libera pasa directo a esa
+      // persona (con otra retencion de 15 minutos) en vez de quedar abierto al publico.
+      if (waitlist.length > 0 && slot.status !== 'cancelled') {
+        const nextUid = waitlist.shift()!;
+        const nextBookingRef = db.collection('bookings').doc();
+        pendingHolds[nextUid] = { bookingId: nextBookingRef.id, expiresAt: Date.now() + HOLD_DURATION_MS };
+        tx.set(nextBookingRef, {
+          userId: nextUid,
+          slotId: booking.slotId,
+          status: 'pending_payment',
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        tx.update(slotRef, { pendingHolds, bookedBy, waitlist, status: 'full' });
+      } else {
+        tx.update(slotRef, { pendingHolds, bookedBy, status: slot.status === 'cancelled' ? 'cancelled' : 'open' });
+      }
     }
     tx.update(bookingRef, { status: 'cancelled' });
   });
@@ -146,22 +174,44 @@ export const adminCancelBooking = onCall<{ bookingId: string }>(async (request) 
 });
 
 // Libera cupos "reservados" cuyo pago nunca se completo (usuario abandono el pago).
+// Cada cupo que se libera asi pasa primero a quien este primero en la lista de espera
+// (con una retencion nueva de 15 minutos) antes de quedar abierto al publico.
 export const releaseExpiredHolds = onSchedule('every 15 minutes', async () => {
   const now = Date.now();
   const slotsSnap = await db.collection('classSlots').where('status', '!=', 'cancelled').get();
 
   for (const slotDoc of slotsSnap.docs) {
     const slot = slotDoc.data() as any;
-    const pendingHolds = slot.pendingHolds || {};
+    const pendingHolds = { ...(slot.pendingHolds || {}) };
     const expiredUids = Object.keys(pendingHolds).filter((uid) => pendingHolds[uid].expiresAt < now);
     if (expiredUids.length === 0) continue;
 
-    const remainingHolds = { ...pendingHolds };
     for (const uid of expiredUids) {
-      const bookingId = remainingHolds[uid].bookingId;
-      delete remainingHolds[uid];
+      const bookingId = pendingHolds[uid].bookingId;
+      delete pendingHolds[uid];
       await db.collection('bookings').doc(bookingId).update({ status: 'cancelled' }).catch(() => undefined);
     }
-    await slotDoc.ref.update({ pendingHolds: remainingHolds, status: 'open' });
+
+    const waitlist: string[] = [...(slot.waitlist || [])];
+    let freedSlots = expiredUids.length;
+    while (freedSlots > 0 && waitlist.length > 0) {
+      const nextUid = waitlist.shift()!;
+      const nextBookingRef = db.collection('bookings').doc();
+      pendingHolds[nextUid] = { bookingId: nextBookingRef.id, expiresAt: now + HOLD_DURATION_MS };
+      await nextBookingRef.set({
+        userId: nextUid,
+        slotId: slotDoc.id,
+        status: 'pending_payment',
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      freedSlots -= 1;
+    }
+
+    const takenCount = (slot.bookedBy || []).length + Object.keys(pendingHolds).length;
+    await slotDoc.ref.update({
+      pendingHolds,
+      waitlist,
+      status: takenCount >= slot.capacity ? 'full' : 'open',
+    });
   }
 });

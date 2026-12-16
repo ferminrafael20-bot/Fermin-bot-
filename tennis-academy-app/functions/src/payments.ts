@@ -154,7 +154,14 @@ async function applyPaymentOutcome(
         const memberIds = Array.from(new Set([...(group.memberIds || []), uid]));
         tx.update(groupRef, { memberIds, pendingMemberIds });
       } else {
-        tx.update(groupRef, { pendingMemberIds });
+        // El pago fallo, asi que el cupo que esa persona tenia retenido pasa a quien
+        // este primero en la lista de espera.
+        const waitlist: string[] = [...(group.waitlist || [])];
+        if (waitlist.length > 0) {
+          const nextUid = waitlist.shift()!;
+          pendingMemberIds.push(nextUid);
+        }
+        tx.update(groupRef, { pendingMemberIds, waitlist });
       }
     });
   } else if (purpose === 'store') {
@@ -252,7 +259,13 @@ async function reversePaymentOutcome(purpose: Purpose, purposeId: string, uid: s
       if (!groupSnap.exists) return;
       const group = groupSnap.data() as any;
       const memberIds = (group.memberIds || []).filter((id: string) => id !== uid);
-      tx.update(groupRef, { memberIds });
+      const pendingMemberIds: string[] = [...(group.pendingMemberIds || [])];
+      const waitlist: string[] = [...(group.waitlist || [])];
+      if (waitlist.length > 0) {
+        const nextUid = waitlist.shift()!;
+        pendingMemberIds.push(nextUid);
+      }
+      tx.update(groupRef, { memberIds, pendingMemberIds, waitlist });
     });
   } else if (purpose === 'subscription') {
     const subsSnap = await db

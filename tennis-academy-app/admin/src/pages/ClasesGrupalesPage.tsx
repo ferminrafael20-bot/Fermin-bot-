@@ -123,7 +123,10 @@ export default function ClasesGrupalesPage() {
                   <td>{group.name} <span style={{ color: 'var(--color-text-muted)' }}>({group.level})</span></td>
                   <td>{group.schedule}</td>
                   <td>{group.coachName}</td>
-                  <td>{group.memberIds.length}/{group.capacity}</td>
+                  <td>
+                    {group.memberIds.length}/{group.capacity}
+                    {group.waitlist && group.waitlist.length > 0 ? ` (+${group.waitlist.length} en espera)` : ''}
+                  </td>
                   <td>${group.monthlyPrice.toLocaleString('es-CL')}</td>
                   <td style={{ display: 'flex', gap: 8 }}>
                     <button className="btn-secondary btn" onClick={() => openEdit(group)}>Editar</button>

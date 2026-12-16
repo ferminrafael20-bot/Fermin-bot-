@@ -25,11 +25,12 @@ export default function GroupsListScreen({ navigation }: Props) {
   }, []);
 
   const isMember = (group: TrainingGroup) => !!firebaseUser && group.memberIds.includes(firebaseUser.uid);
+  const isPending = (group: TrainingGroup) =>
+    !!firebaseUser && (group.pendingMemberIds || []).includes(firebaseUser.uid);
 
-  const handleJoin = async (group: TrainingGroup) => {
+  const handlePay = async (group: TrainingGroup) => {
     setBusyId(group.id);
     try {
-      await joinTrainingGroup({ groupId: group.id });
       const payment = await createPaymentPreference({
         purpose: 'group',
         purposeId: group.id,
@@ -38,6 +39,25 @@ export default function GroupsListScreen({ navigation }: Props) {
         url: payment.data.url,
         paymentId: payment.data.paymentId,
       });
+    } catch (err: any) {
+      Alert.alert('No se pudo iniciar el pago', err?.message ?? 'Intenta nuevamente.');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleJoin = async (group: TrainingGroup) => {
+    setBusyId(group.id);
+    try {
+      const { data } = await joinTrainingGroup({ groupId: group.id });
+      if (data.waitlisted) {
+        Alert.alert(
+          'Lista de espera',
+          'Este grupo esta lleno. Te anotamos en la lista de espera -- si se libera un cupo, podras pagarlo desde aqui.'
+        );
+        return;
+      }
+      await handlePay(group);
     } catch (err: any) {
       Alert.alert('No se pudo anotar', err?.message ?? 'Intenta nuevamente.');
     } finally {
@@ -91,17 +111,21 @@ export default function GroupsListScreen({ navigation }: Props) {
             <TouchableOpacity style={styles.dangerButton} disabled={busyId === item.id} onPress={() => handleLeave(item)}>
               <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'Salir del grupo'}</Text>
             </TouchableOpacity>
+          ) : isPending(item) ? (
+            <TouchableOpacity style={styles.button} disabled={busyId === item.id} onPress={() => handlePay(item)}>
+              <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'Pagar ahora'}</Text>
+            </TouchableOpacity>
           ) : (
             <TouchableOpacity
               style={styles.button}
-              disabled={busyId === item.id || item.memberIds.length >= item.capacity}
+              disabled={busyId === item.id}
               onPress={() => handleJoin(item)}
             >
               <Text style={styles.buttonText}>
-                {item.memberIds.length >= item.capacity
-                  ? 'Sin cupos'
-                  : busyId === item.id
+                {busyId === item.id
                   ? 'Procesando...'
+                  : item.memberIds.length + (item.pendingMemberIds?.length ?? 0) >= item.capacity
+                  ? 'Anotarme a lista de espera'
                   : 'Anotarme y pagar'}
               </Text>
             </TouchableOpacity>

@@ -35,6 +35,7 @@ export interface ClassSlot {
   capacity: number;
   bookedBy: string[];
   pendingHolds?: Record<string, { bookingId: string; expiresAt: number }>;
+  waitlist?: string[];
   price: number;
   level: Level;
   status: 'open' | 'full' | 'cancelled';
@@ -50,6 +51,7 @@ export interface TrainingGroup {
   capacity: number;
   memberIds: string[];
   pendingMemberIds?: string[];
+  waitlist?: string[];
   monthlyPrice: number;
 }
 
