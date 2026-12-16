@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/firebase/config';
-import { PaymentPurpose, PaymentPreferenceResponse } from '@/types';
+import { PaymentPurpose, PaymentPreferenceResponse, SubscriptionPlan } from '@/types';
 
 // --- Reservas de clases ---
 export const bookClass = httpsCallable<
@@ -34,6 +34,15 @@ export const cancelSubscription = httpsCallable<Record<string, never>, { ok: tru
   functions,
   'cancelSubscription'
 );
+
+// Si el cambio de plan no requiere pago (tipicamente al bajar de plan), se aplica solo
+// y devuelve applied: true. Si hay que cobrar la diferencia prorrateada, devuelve
+// applied: false y amountDue > 0 -- ahi hay que llamar a createPaymentPreference con
+// purpose: 'subscriptionChange'.
+export const changeSubscriptionPlan = httpsCallable<
+  { newPlan: SubscriptionPlan },
+  { amountDue: number; applied: boolean }
+>(functions, 'changeSubscriptionPlan');
 
 // --- Pagos via Mercado Pago (Checkout Pro) ---
 // Entrada unica para cobrar cualquier proposito de la app (clase, grupo, tienda,

@@ -27,6 +27,7 @@ const PURPOSE_LABEL: Record<Payment['purpose'], string> = {
   group: 'Grupo de entrenamiento',
   store: 'Producto tienda',
   subscription: 'Suscripcion',
+  subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
 };
 

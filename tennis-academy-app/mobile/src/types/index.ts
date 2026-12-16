@@ -87,7 +87,7 @@ export interface Product {
   lastScrapedAt: number;
 }
 
-export type PaymentPurpose = 'class' | 'subscription' | 'group' | 'store' | 'classPackage';
+export type PaymentPurpose = 'class' | 'subscription' | 'subscriptionChange' | 'group' | 'store' | 'classPackage';
 
 export interface PaymentPreferenceResponse {
   url: string;

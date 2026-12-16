@@ -191,3 +191,11 @@ usuario con `role: "admin"`. Para crear el primero:
   `mobile/src/screens/subscription/SubscriptionScreen.tsx`, no en Firestore.
   Si se quiere editarlos desde el panel de administracion sin redeployar
   codigo, ese es el siguiente paso natural.
+- **Cambio de plan con prorrateo**: un alumno con suscripcion activa puede
+  tocar otro plan directamente (sin cancelar primero). Se cobra el nuevo plan
+  y se acredita el plan viejo, ambos solo por los dias que quedan hasta la
+  renovacion -- nunca se cobra ni se acredita de mas por dias ya usados. Si
+  el resultado es 0 o negativo (tipicamente al bajar de plan), el cambio es
+  gratis e inmediato; si hay que cobrar una diferencia (tipicamente al subir
+  de plan), se abre el checkout de Mercado Pago por ese monto y el cambio se
+  aplica recien cuando el pago se confirma. La fecha de renovacion no cambia.

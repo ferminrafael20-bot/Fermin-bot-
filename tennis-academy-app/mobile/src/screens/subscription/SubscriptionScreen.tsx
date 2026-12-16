@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { useAuth } from '@/context/AuthContext';
 import { AffiliatedBrand, SubscriptionPlan } from '@/types';
-import { createPaymentPreference, cancelSubscription } from '@/services/api';
+import { createPaymentPreference, cancelSubscription, changeSubscriptionPlan } from '@/services/api';
 import { SubscriptionStackParamList } from '@/navigation/SubscriptionNavigator';
 
 type Props = NativeStackScreenProps<SubscriptionStackParamList, 'Subscription'>;
@@ -33,13 +33,24 @@ export default function SubscriptionScreen({ navigation }: Props) {
   const handleSubscribe = async (plan: SubscriptionPlan) => {
     setBusyPlan(plan);
     try {
+      if (profile?.subscriptionActive && profile.subscriptionPlan && profile.subscriptionPlan !== plan) {
+        const { data } = await changeSubscriptionPlan({ newPlan: plan });
+        if (data.applied) {
+          Alert.alert('Plan actualizado', 'Tu plan se cambio sin costo adicional.');
+          return;
+        }
+        const payment = await createPaymentPreference({ purpose: 'subscriptionChange', purposeId: plan });
+        navigation.navigate('PaymentCheckout', { url: payment.data.url, paymentId: payment.data.paymentId });
+        return;
+      }
+
       const { data } = await createPaymentPreference({ purpose: 'subscription', purposeId: plan });
       navigation.navigate('PaymentCheckout', {
         url: data.url,
         paymentId: data.paymentId,
       });
     } catch (err: any) {
-      Alert.alert('No se pudo suscribir', err?.message ?? 'Intenta nuevamente.');
+      Alert.alert('No se pudo procesar el cambio', err?.message ?? 'Intenta nuevamente.');
     } finally {
       setBusyPlan(null);
     }
@@ -92,7 +103,13 @@ export default function SubscriptionScreen({ navigation }: Props) {
                   disabled={busyPlan === plan.id}
                   onPress={() => handleSubscribe(plan.id)}
                 >
-                  <Text style={styles.buttonText}>{busyPlan === plan.id ? 'Procesando...' : 'Suscribirme'}</Text>
+                  <Text style={styles.buttonText}>
+                    {busyPlan === plan.id
+                      ? 'Procesando...'
+                      : profile?.subscriptionActive
+                      ? 'Cambiar a este plan'
+                      : 'Suscribirme'}
+                  </Text>
                 </TouchableOpacity>
               )}
             </View>

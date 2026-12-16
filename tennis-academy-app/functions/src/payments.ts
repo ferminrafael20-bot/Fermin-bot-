@@ -3,17 +3,18 @@ import { logger } from 'firebase-functions';
 import { db } from './firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
 import { Preference, Payment, PaymentRefund } from 'mercadopago';
-import { activateSubscription, getSubscriptionPrice } from './subscriptions';
+import { activateSubscription, getSubscriptionPrice, calculateProrationAmount, changeActiveSubscriptionPlan } from './subscriptions';
 import { activateClassPackage } from './classPackages';
 import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
 
-type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'classPackage';
+type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage';
 
 const PURPOSE_TITLES: Record<Purpose, string> = {
   class: 'Clase individual',
   group: 'Grupo de entrenamiento',
   store: 'Producto tienda',
   subscription: 'Suscripcion',
+  subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
 };
 
@@ -52,6 +53,11 @@ async function resolveAmount(
     const price = getSubscriptionPrice(purposeId as 'basic' | 'plus' | 'pro');
     if (!price) throw new HttpsError('invalid-argument', 'Plan invalido.');
     return price;
+  }
+  if (purpose === 'subscriptionChange') {
+    const { amountDue } = await calculateProrationAmount(uid, purposeId as 'basic' | 'plus' | 'pro');
+    if (amountDue <= 0) throw new HttpsError('failed-precondition', 'Este cambio de plan no requiere pago.');
+    return amountDue;
   }
   throw new HttpsError('invalid-argument', 'Proposito de pago invalido.');
 }
@@ -170,6 +176,8 @@ async function applyPaymentOutcome(
     logger.info(`Pago de tienda ${authorized ? 'autorizado' : 'fallido'} para producto ${purposeId} de ${uid}`);
   } else if (purpose === 'subscription' && authorized) {
     await activateSubscription(uid, purposeId as 'basic' | 'plus' | 'pro');
+  } else if (purpose === 'subscriptionChange' && authorized) {
+    await changeActiveSubscriptionPlan(uid, purposeId as 'basic' | 'plus' | 'pro');
   } else if (purpose === 'classPackage' && authorized) {
     await activateClassPackage(uid, purposeId, paymentId);
   }
