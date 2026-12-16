@@ -1,6 +1,6 @@
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/firebase/config';
-import { PaymentPurpose, SubscriptionPlan, WebpayTransactionResponse } from '@/types';
+import { PaymentPurpose, PaymentPreferenceResponse } from '@/types';
 
 // --- Reservas de clases ---
 export const bookClass = httpsCallable<{ slotId: string }, { bookingId: string }>(
@@ -30,27 +30,20 @@ export const leaveTrainingGroup = httpsCallable<{ groupId: string }, { ok: true 
 );
 
 // --- Suscripciones ---
-export const startSubscription = httpsCallable<
-  { plan: SubscriptionPlan },
-  WebpayTransactionResponse
->(functions, 'startSubscription');
-
 export const cancelSubscription = httpsCallable<Record<string, never>, { ok: true }>(
   functions,
   'cancelSubscription'
 );
 
-// --- Pagos via Webpay Plus (Transbank) ---
-// purposeId es el id de la reserva, del grupo, o "store" segun corresponda.
-export const createWebpayTransaction = httpsCallable<
-  { purpose: PaymentPurpose; purposeId: string; amount: number },
-  WebpayTransactionResponse
->(functions, 'createWebpayTransaction');
-
-export const confirmWebpayTransaction = httpsCallable<
-  { token: string },
-  { status: 'AUTHORIZED' | 'FAILED'; purpose: PaymentPurpose; purposeId: string }
->(functions, 'confirmWebpayTransaction');
+// --- Pagos via Mercado Pago (Checkout Pro) ---
+// Entrada unica para cobrar cualquier proposito de la app (clase, grupo, tienda,
+// suscripcion o paquete de clases). purposeId es el id de la reserva, del grupo, del
+// producto, del plan, o del paquete, segun corresponda -- el monto siempre lo calcula
+// el servidor, nunca se envia desde la app.
+export const createPaymentPreference = httpsCallable<
+  { purpose: PaymentPurpose; purposeId: string },
+  PaymentPreferenceResponse
+>(functions, 'createPaymentPreference');
 
 // --- Tienda / Mercado Libre ---
 export const refreshStoreProducts = httpsCallable<{ query: string }, { added: number }>(
@@ -59,11 +52,6 @@ export const refreshStoreProducts = httpsCallable<{ query: string }, { added: nu
 );
 
 // --- Paquetes de clases ---
-export const purchaseClassPackage = httpsCallable<
-  { packageId: string },
-  WebpayTransactionResponse
->(functions, 'purchaseClassPackage');
-
 export const scheduleClassFromPackage = httpsCallable<
   { userPackageId: string; slotId: string },
   { bookingId: string }

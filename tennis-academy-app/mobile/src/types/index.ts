@@ -85,11 +85,12 @@ export interface Product {
 
 export type PaymentPurpose = 'class' | 'subscription' | 'group' | 'store' | 'classPackage';
 
-export interface WebpayTransactionResponse {
-  token: string;
+export interface PaymentPreferenceResponse {
   url: string;
   paymentId: string;
 }
+
+export type PaymentStatus = 'pending' | 'authorized' | 'failed';
 
 // --- Paquetes de clases (se compran una vez y se van agendando clase por clase) ---
 export interface ClassPackage {

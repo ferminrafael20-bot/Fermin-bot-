@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { useAuth } from '@/context/AuthContext';
 import { AffiliatedBrand, SubscriptionPlan } from '@/types';
-import { startSubscription, cancelSubscription } from '@/services/api';
+import { createPaymentPreference, cancelSubscription } from '@/services/api';
 import { SubscriptionStackParamList } from '@/navigation/SubscriptionNavigator';
 
 type Props = NativeStackScreenProps<SubscriptionStackParamList, 'Subscription'>;
@@ -33,12 +33,10 @@ export default function SubscriptionScreen({ navigation }: Props) {
   const handleSubscribe = async (plan: SubscriptionPlan) => {
     setBusyPlan(plan);
     try {
-      const { data } = await startSubscription({ plan });
-      navigation.navigate('WebpayCheckout', {
+      const { data } = await createPaymentPreference({ purpose: 'subscription', purposeId: plan });
+      navigation.navigate('PaymentCheckout', {
         url: data.url,
-        token: data.token,
-        purpose: 'subscription',
-        purposeId: data.paymentId,
+        paymentId: data.paymentId,
       });
     } catch (err: any) {
       Alert.alert('No se pudo suscribir', err?.message ?? 'Intenta nuevamente.');

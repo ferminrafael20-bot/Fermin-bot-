@@ -2,11 +2,20 @@ import { onCall, HttpsError, onRequest } from 'firebase-functions/v2/https';
 import { logger } from 'firebase-functions';
 import { db } from './firebaseAdmin';
 import { FieldValue } from 'firebase-admin/firestore';
-import { activateSubscription } from './subscriptions';
+import { Preference, Payment } from 'mercadopago';
+import { activateSubscription, getSubscriptionPrice } from './subscriptions';
 import { activateClassPackage } from './classPackages';
-import { getWebpayTransaction, getWebpayReturnUrl } from './transbank';
+import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
 
 type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'classPackage';
+
+const PURPOSE_TITLES: Record<Purpose, string> = {
+  class: 'Clase individual',
+  group: 'Grupo de entrenamiento',
+  store: 'Producto tienda',
+  subscription: 'Suscripcion',
+  classPackage: 'Paquete de clases',
+};
 
 // Calcula el monto real a cobrar en el servidor -- nunca se confia en un monto
 // enviado por el cliente, para evitar que alguien pague menos de lo debido.
@@ -39,10 +48,18 @@ async function resolveAmount(
     if (!packageSnap.exists) throw new HttpsError('not-found', 'Paquete no encontrado.');
     return (packageSnap.data() as any).price;
   }
+  if (purpose === 'subscription') {
+    const price = getSubscriptionPrice(purposeId as 'basic' | 'plus' | 'pro');
+    if (!price) throw new HttpsError('invalid-argument', 'Plan invalido.');
+    return price;
+  }
   throw new HttpsError('invalid-argument', 'Proposito de pago invalido.');
 }
 
-export const createWebpayTransaction = onCall<{ purpose: Purpose; purposeId: string }>(
+// Reemplaza createWebpayTransaction: crea una preferencia de pago de Mercado Pago
+// (Checkout Pro) para cualquier proposito de cobro de la app. El monto siempre se
+// recalcula en el servidor via resolveAmount.
+export const createPaymentPreference = onCall<{ purpose: Purpose; purposeId: string }>(
   async (request) => {
     const uid = request.auth?.uid;
     if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
@@ -52,65 +69,46 @@ export const createWebpayTransaction = onCall<{ purpose: Purpose; purposeId: str
 
     const amount = await resolveAmount(purpose, purposeId, uid);
     const paymentRef = db.collection('payments').doc();
-    const buyOrder = paymentRef.id.slice(0, 26); // Transbank limita buyOrder a 26 caracteres
-    const sessionId = uid.slice(0, 61);
 
-    const transaction = getWebpayTransaction();
-    const response = await transaction.create(buyOrder, sessionId, amount, getWebpayReturnUrl());
+    const client = getMercadoPagoClient();
+    const preference = await new Preference(client).create({
+      body: {
+        items: [
+          {
+            id: purposeId,
+            title: PURPOSE_TITLES[purpose],
+            quantity: 1,
+            unit_price: amount,
+            currency_id: 'CLP',
+          },
+        ],
+        external_reference: paymentRef.id,
+        notification_url: getNotificationUrl(),
+        back_urls: {
+          success: getReturnUrl(),
+          pending: getReturnUrl(),
+          failure: getReturnUrl(),
+        },
+        auto_return: 'approved',
+      },
+    });
+
+    const checkoutUrl = preference.init_point || preference.sandbox_init_point;
+    if (!checkoutUrl) throw new HttpsError('internal', 'Mercado Pago no devolvio una URL de pago.');
 
     await paymentRef.set({
       userId: uid,
       purpose,
       purposeId,
       amount,
-      buyOrder,
-      token: response.token,
+      mpPreferenceId: preference.id,
       status: 'pending',
       createdAt: FieldValue.serverTimestamp(),
     });
 
-    return { token: response.token, url: response.url, paymentId: paymentRef.id };
+    return { paymentId: paymentRef.id, url: checkoutUrl };
   }
 );
-
-export const confirmWebpayTransaction = onCall<{ token: string }>(async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
-
-  const { token } = request.data;
-  if (!token) throw new HttpsError('invalid-argument', 'Falta el token de la transaccion.');
-
-  const paymentQuery = await db.collection('payments').where('token', '==', token).limit(1).get();
-  if (paymentQuery.empty) throw new HttpsError('not-found', 'Pago no encontrado.');
-  const paymentDoc = paymentQuery.docs[0];
-  const payment = paymentDoc.data() as any;
-  if (payment.userId !== uid) throw new HttpsError('permission-denied', 'Este pago no es tuyo.');
-
-  const transaction = getWebpayTransaction();
-  let commitStatus: 'AUTHORIZED' | 'FAILED' = 'FAILED';
-  try {
-    const commitResponse = await transaction.commit(token);
-    commitStatus = commitResponse.status === 'AUTHORIZED' ? 'AUTHORIZED' : 'FAILED';
-  } catch (err) {
-    logger.error('Error al confirmar transaccion Webpay', err);
-    commitStatus = 'FAILED';
-  }
-
-  await paymentDoc.ref.update({
-    status: commitStatus === 'AUTHORIZED' ? 'authorized' : 'failed',
-    confirmedAt: FieldValue.serverTimestamp(),
-  });
-
-  await applyPaymentOutcome(
-    payment.purpose,
-    payment.purposeId,
-    uid,
-    commitStatus === 'AUTHORIZED',
-    paymentDoc.id
-  );
-
-  return { status: commitStatus, purpose: payment.purpose, purposeId: payment.purposeId };
-});
 
 async function applyPaymentOutcome(
   purpose: Purpose,
@@ -170,12 +168,71 @@ async function applyPaymentOutcome(
   }
 }
 
-// Punto de retorno publico que Transbank llama por POST luego de que el usuario paga.
-// Redirige al esquema propio de la app para que el WebView del checkout lo intercepte
-// (ver mobile/src/screens/payment/WebpayCheckoutScreen.tsx).
-export const webpayReturn = onRequest((req, res) => {
-  const tokenWs = (req.body?.token_ws || req.query?.token_ws || '') as string;
-  const redirectUrl = `academiatenis://webpay-return?token_ws=${encodeURIComponent(tokenWs)}`;
+// Webhook real servidor-a-servidor: Mercado Pago llama esta URL de forma independiente
+// del navegador del usuario apenas el estado de un pago cambia, asi que la confirmacion
+// nunca depende de que el usuario vuelva a abrir la app (a diferencia del flujo anterior
+// con Transbank). Mercado Pago puede reenviar la misma notificacion mas de una vez, por
+// eso se verifica que el pago no este ya procesado antes de aplicar sus efectos.
+export const mercadoPagoWebhook = onRequest(async (req, res) => {
+  try {
+    const type = (req.query.type || req.body?.type) as string | undefined;
+    const dataId = (req.query['data.id'] || req.body?.data?.id) as string | undefined;
+
+    if (type !== 'payment' || !dataId) {
+      res.status(200).send('ignored');
+      return;
+    }
+
+    const client = getMercadoPagoClient();
+    const mpPayment = await new Payment(client).get({ id: dataId });
+    const paymentId = mpPayment.external_reference;
+    if (!paymentId) {
+      res.status(200).send('no external_reference');
+      return;
+    }
+
+    const paymentRef = db.collection('payments').doc(paymentId);
+    const paymentSnap = await paymentRef.get();
+    if (!paymentSnap.exists) {
+      res.status(200).send('payment not found');
+      return;
+    }
+    const payment = paymentSnap.data() as any;
+    if (payment.status === 'authorized' || payment.status === 'failed') {
+      res.status(200).send('already processed');
+      return;
+    }
+
+    const authorized = mpPayment.status === 'approved';
+    const isFinal = authorized || mpPayment.status === 'rejected' || mpPayment.status === 'cancelled';
+    if (!isFinal) {
+      res.status(200).send('pending');
+      return;
+    }
+
+    await paymentRef.update({
+      status: authorized ? 'authorized' : 'failed',
+      mpPaymentId: dataId,
+      confirmedAt: FieldValue.serverTimestamp(),
+    });
+
+    await applyPaymentOutcome(payment.purpose, payment.purposeId, payment.userId, authorized, paymentId);
+
+    res.status(200).send('ok');
+  } catch (err) {
+    logger.error('Error procesando webhook de Mercado Pago', err);
+    res.status(500).send('error');
+  }
+});
+
+// Punto de retorno publico al que Mercado Pago redirige el navegador del usuario luego
+// de pagar (back_urls). Redirige al esquema propio de la app para que el WebView del
+// checkout lo intercepte (ver mobile/src/screens/payment/PaymentCheckoutScreen.tsx). La
+// confirmacion real del pago nunca depende de esta pagina, sino del webhook de arriba.
+export const paymentReturn = onRequest((req, res) => {
+  const status = (req.query?.collection_status || req.query?.status || '') as string;
+  const externalReference = (req.query?.external_reference || '') as string;
+  const redirectUrl = `academiatenis://payment-return?status=${encodeURIComponent(status)}&paymentId=${encodeURIComponent(externalReference)}`;
   res.set('Content-Type', 'text/html');
   res.send(`<!DOCTYPE html><html><body onload="location.href='${redirectUrl}'">
     Redirigiendo a la app... <a href="${redirectUrl}">Toca aqui si no vuelves automaticamente</a>

@@ -4,7 +4,7 @@ import { collection, onSnapshot, query, where } from 'firebase/firestore';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { ClassPackage } from '@/types';
-import { purchaseClassPackage } from '@/services/api';
+import { createPaymentPreference } from '@/services/api';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'Packages'>;
@@ -26,12 +26,10 @@ export default function PackagesListScreen({ navigation }: Props) {
   const handleBuy = async (pkg: ClassPackage) => {
     setBuyingId(pkg.id);
     try {
-      const { data } = await purchaseClassPackage({ packageId: pkg.id });
-      navigation.navigate('WebpayCheckout', {
+      const { data } = await createPaymentPreference({ purpose: 'classPackage', purposeId: pkg.id });
+      navigation.navigate('PaymentCheckout', {
         url: data.url,
-        token: data.token,
-        purpose: 'classPackage',
-        purposeId: data.paymentId,
+        paymentId: data.paymentId,
       });
     } catch (err: any) {
       Alert.alert('No se pudo iniciar la compra', err?.message ?? 'Intenta nuevamente.');

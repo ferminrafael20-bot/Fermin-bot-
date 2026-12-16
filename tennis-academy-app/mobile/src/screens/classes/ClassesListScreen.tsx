@@ -4,7 +4,7 @@ import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestor
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { ClassSlot } from '@/types';
-import { bookClass, createWebpayTransaction } from '@/services/api';
+import { bookClass, createPaymentPreference } from '@/services/api';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'ClassesList'>;
@@ -31,16 +31,13 @@ export default function ClassesListScreen({ navigation }: Props) {
     setBookingId(slot.id);
     try {
       const { data } = await bookClass({ slotId: slot.id });
-      const payment = await createWebpayTransaction({
+      const payment = await createPaymentPreference({
         purpose: 'class',
         purposeId: data.bookingId,
-        amount: slot.price,
       });
-      navigation.navigate('WebpayCheckout', {
+      navigation.navigate('PaymentCheckout', {
         url: payment.data.url,
-        token: payment.data.token,
-        purpose: 'class',
-        purposeId: data.bookingId,
+        paymentId: payment.data.paymentId,
       });
     } catch (err: any) {
       Alert.alert('No se pudo reservar', err?.message ?? 'Intenta nuevamente.');

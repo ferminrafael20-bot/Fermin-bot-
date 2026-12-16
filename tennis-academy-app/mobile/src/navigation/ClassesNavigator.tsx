@@ -6,7 +6,7 @@ import MoveBookingScreen from '@/screens/classes/MoveBookingScreen';
 import PackagesListScreen from '@/screens/packages/PackagesListScreen';
 import MyPackagesScreen from '@/screens/packages/MyPackagesScreen';
 import ScheduleFromPackageScreen from '@/screens/packages/ScheduleFromPackageScreen';
-import WebpayCheckoutScreen from '@/screens/payment/WebpayCheckoutScreen';
+import PaymentCheckoutScreen from '@/screens/payment/PaymentCheckoutScreen';
 
 export type ClassesStackParamList = {
   ClassesList: undefined;
@@ -15,7 +15,7 @@ export type ClassesStackParamList = {
   Packages: undefined;
   MyPackages: undefined;
   ScheduleFromPackage: { userPackageId: string };
-  WebpayCheckout: { url: string; token: string; purpose: string; purposeId: string };
+  PaymentCheckout: { url: string; paymentId: string };
 };
 
 const Stack = createNativeStackNavigator<ClassesStackParamList>();
@@ -33,7 +33,7 @@ export default function ClassesNavigator() {
         component={ScheduleFromPackageScreen}
         options={{ title: 'Agendar clase del paquete' }}
       />
-      <Stack.Screen name="WebpayCheckout" component={WebpayCheckoutScreen} options={{ title: 'Pago con Webpay' }} />
+      <Stack.Screen name="PaymentCheckout" component={PaymentCheckoutScreen} options={{ title: 'Pago' }} />
     </Stack.Navigator>
   );
 }

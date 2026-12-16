@@ -5,7 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { useAuth } from '@/context/AuthContext';
 import { TrainingGroup } from '@/types';
-import { joinTrainingGroup, leaveTrainingGroup, createWebpayTransaction } from '@/services/api';
+import { joinTrainingGroup, leaveTrainingGroup, createPaymentPreference } from '@/services/api';
 import { GroupsStackParamList } from '@/navigation/GroupsNavigator';
 
 type Props = NativeStackScreenProps<GroupsStackParamList, 'GroupsList'>;
@@ -30,16 +30,13 @@ export default function GroupsListScreen({ navigation }: Props) {
     setBusyId(group.id);
     try {
       await joinTrainingGroup({ groupId: group.id });
-      const payment = await createWebpayTransaction({
+      const payment = await createPaymentPreference({
         purpose: 'group',
         purposeId: group.id,
-        amount: group.monthlyPrice,
       });
-      navigation.navigate('WebpayCheckout', {
+      navigation.navigate('PaymentCheckout', {
         url: payment.data.url,
-        token: payment.data.token,
-        purpose: 'group',
-        purposeId: group.id,
+        paymentId: payment.data.paymentId,
       });
     } catch (err: any) {
       Alert.alert('No se pudo anotar', err?.message ?? 'Intenta nuevamente.');

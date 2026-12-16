@@ -4,7 +4,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { Product } from '@/types';
-import { createWebpayTransaction } from '@/services/api';
+import { createPaymentPreference } from '@/services/api';
 import { StoreStackParamList } from '@/navigation/StoreNavigator';
 
 type Props = NativeStackScreenProps<StoreStackParamList, 'ProductDetail'>;
@@ -27,16 +27,13 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
     if (!product) return;
     setBuying(true);
     try {
-      const { data } = await createWebpayTransaction({
+      const { data } = await createPaymentPreference({
         purpose: 'store',
         purposeId: product.id,
-        amount: product.price,
       });
-      navigation.navigate('WebpayCheckout', {
+      navigation.navigate('PaymentCheckout', {
         url: data.url,
-        token: data.token,
-        purpose: 'store',
-        purposeId: product.id,
+        paymentId: data.paymentId,
       });
     } catch (err: any) {
       Alert.alert('No se pudo iniciar el pago', err?.message ?? 'Intenta nuevamente.');
@@ -73,7 +70,7 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
         <Text style={styles.sourceNote}>Producto obtenido desde Mercado Libre. El stock y precio pueden variar.</Text>
 
         <TouchableOpacity style={styles.button} onPress={handleBuy} disabled={buying}>
-          <Text style={styles.buttonText}>{buying ? 'Procesando...' : 'Comprar con Webpay'}</Text>
+          <Text style={styles.buttonText}>{buying ? 'Procesando...' : 'Comprar'}</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

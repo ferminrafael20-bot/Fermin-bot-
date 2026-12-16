@@ -1,7 +1,5 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
-import { FieldValue } from 'firebase-admin/firestore';
 import { db } from './firebaseAdmin';
-import { getWebpayTransaction, getWebpayReturnUrl } from './transbank';
 
 type Plan = 'basic' | 'plus' | 'pro';
 
@@ -11,34 +9,11 @@ const PLAN_PRICES: Record<Plan, { price: number; discountPercent: number }> = {
   pro: { price: 29990, discountPercent: 20 },
 };
 
-export const startSubscription = onCall<{ plan: Plan }>(async (request) => {
-  const uid = request.auth?.uid;
-  if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
-
-  const { plan } = request.data;
-  const planInfo = PLAN_PRICES[plan];
-  if (!planInfo) throw new HttpsError('invalid-argument', 'Plan invalido.');
-
-  const paymentRef = db.collection('payments').doc();
-  const buyOrder = paymentRef.id.slice(0, 26);
-  const sessionId = uid.slice(0, 61);
-
-  const transaction = getWebpayTransaction();
-  const response = await transaction.create(buyOrder, sessionId, planInfo.price, getWebpayReturnUrl());
-
-  await paymentRef.set({
-    userId: uid,
-    purpose: 'subscription',
-    purposeId: plan,
-    amount: planInfo.price,
-    buyOrder,
-    token: response.token,
-    status: 'pending',
-    createdAt: FieldValue.serverTimestamp(),
-  });
-
-  return { token: response.token, url: response.url, paymentId: paymentRef.id };
-});
+// Usado por createPaymentPreference (payments.ts) para cobrar una suscripcion via
+// el flujo generico de pagos (purpose: 'subscription', purposeId: plan).
+export function getSubscriptionPrice(plan: Plan): number | undefined {
+  return PLAN_PRICES[plan]?.price;
+}
 
 export const cancelSubscription = onCall(async (request) => {
   const uid = request.auth?.uid;
@@ -58,7 +33,7 @@ export const cancelSubscription = onCall(async (request) => {
   return { ok: true };
 });
 
-// Usado por confirmWebpayTransaction (webpay.ts) cuando payment.purpose === 'subscription'.
+// Usado por applyPaymentOutcome (payments.ts) cuando payment.purpose === 'subscription'.
 export async function activateSubscription(uid: string, plan: Plan) {
   const planInfo = PLAN_PRICES[plan];
   const now = Date.now();

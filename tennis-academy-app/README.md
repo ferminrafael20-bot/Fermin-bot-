@@ -30,9 +30,10 @@ tennis-academy-app/
 ```
 
 - **Autenticacion y base de datos**: Firebase Auth + Firestore.
-- **Pagos**: Webpay Plus de Transbank. El SDK de Transbank corre solo en el
-  backend (Cloud Functions) porque necesita confirmar ("commit") la transaccion
-  con credenciales privadas; el celular nunca ve esas credenciales.
+- **Pagos**: Mercado Pago (Checkout Pro). El backend (Cloud Functions) crea la
+  preferencia de pago con la credencial privada y confirma el resultado via un
+  webhook servidor-a-servidor (`mercadoPagoWebhook`); el celular nunca ve esa
+  credencial ni decide si el pago fue aprobado.
 - **Tienda**: un scraper en Cloud Functions trae productos desde paginas de
   busqueda de Mercado Libre (mismo metodo usado antes) y los guarda en
   Firestore. La app solo lee ese catalogo cacheado.
@@ -46,7 +47,7 @@ tennis-academy-app/
 | `bookings/{id}` | reserva de un usuario sobre un `classSlot` |
 | `trainingGroups/{id}` | grupos de entrenamiento (horario fijo, cupos) |
 | `subscriptions/{id}` | historial de suscripciones (plan, descuento, vigencia) |
-| `payments/{id}` | cada transaccion Webpay (pending/authorized/failed) |
+| `payments/{id}` | cada pago via Mercado Pago (pending/authorized/failed) |
 | `affiliatedBrands/{id}` | marcas afiliadas y su codigo/% de descuento |
 | `products/{id}` | catalogo cacheado desde Mercado Libre |
 | `coaches/{id}` | directorio de profesores (nombre, contacto, especialidad, activo) |
@@ -79,17 +80,18 @@ y dentro de `tennis-academy-app/` corre `firebase use rd-tennis-academy` (con
 ```bash
 cd tennis-academy-app/functions
 npm install
-cp .env.example .env   # deja WEBPAY_ENV=integration para probar con datos de prueba
+cp .env.example .env   # completa MERCADOPAGO_ACCESS_TOKEN con tu token TEST-... de prueba
 npm run build
 firebase deploy --only functions,firestore:rules,firestore:indexes
 ```
-Despues del primer deploy, copia la URL publica de la funcion `webpayReturn`
-que imprime la CLI y pegala en `functions/.env` como `WEBPAY_RETURN_URL`, luego
-vuelve a desplegar (`firebase deploy --only functions`).
+Despues del primer deploy, copia las URLs publicas de las funciones
+`mercadoPagoWebhook` y `paymentReturn` que imprime la CLI y pegalas en
+`functions/.env` como `MERCADOPAGO_NOTIFICATION_URL` y `MERCADOPAGO_RETURN_URL`
+respectivamente, luego vuelve a desplegar (`firebase deploy --only functions`).
 
-Cuando Transbank apruebe tu comercio para produccion, cambia
-`WEBPAY_ENV=production` y completa `WEBPAY_COMMERCE_CODE`/`WEBPAY_API_KEY` con
-las credenciales reales que te entreguen.
+Cuando quieras cobrar de verdad, cambia `MERCADOPAGO_ACCESS_TOKEN` por tu
+token de produccion `APP_USR-...` (lo encuentras en tu panel de
+desarrolladores de Mercado Pago, en Credenciales de produccion).
 
 ### 3. App movil (`mobile/`)
 ```bash
@@ -162,12 +164,14 @@ usuario con `role: "admin"`. Para crear el primero:
   el scraping automatizado; si esto se usa en produccion a gran escala, migrar
   a su [API oficial](https://developers.mercadolibre.com.ar) es mas robusto y
   evita bloqueos de IP.
-- **Webpay Plus**: mientras no configures credenciales de produccion, todo
-  corre contra el ambiente de integracion de Transbank (pagos de prueba, sin
-  cobros reales). La confirmacion del pago (`confirmWebpayTransaction`) es la
-  unica que activa una reserva, una suscripcion o una membresia de grupo --
-  nunca se confia en lo que el celular dice que pago, el monto real se calcula
-  siempre en el servidor a partir del precio guardado en Firestore.
+- **Mercado Pago**: mientras uses un token `TEST-...`, todo corre en modo
+  prueba (sin cobros reales). La confirmacion real del pago llega por el
+  webhook `mercadoPagoWebhook` -- un aviso servidor-a-servidor que Mercado
+  Pago envia de forma independiente del navegador del usuario -- nunca se
+  confia en que el celular vuelva a abrir la app ni en lo que dice haber
+  pagado; el monto real se calcula siempre en el servidor a partir del precio
+  guardado en Firestore, y el webhook descarta notificaciones repetidas de un
+  pago que ya fue procesado.
 - **Cupos "en espera"**: al reservar una clase o anotarse a un grupo, el cupo
   queda retenido por 15 minutos mientras se completa el pago (`pendingHolds` /
   `pendingMemberIds`). Un job programado (`releaseExpiredHolds`) libera esos
