@@ -68,7 +68,7 @@ export interface Booking {
   createdAt: any;
 }
 
-export type PaymentPurpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
+export type PaymentPurpose = 'class' | 'group' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
 export type PaymentStatus = 'pending' | 'authorized' | 'failed' | 'refunded';
 
 export interface Payment {
@@ -101,6 +101,7 @@ export interface Product {
   mlId: string;
   category: string;
   lastScrapedAt: number;
+  affiliateUrl?: string;
 }
 
 export interface ClassPackage {

@@ -25,7 +25,6 @@ const STATUS_BADGE: Record<PaymentStatus, string> = {
 const PURPOSE_LABEL: Record<Payment['purpose'], string> = {
   class: 'Clase individual',
   group: 'Grupo de entrenamiento',
-  store: 'Producto tienda',
   subscription: 'Suscripcion',
   subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',

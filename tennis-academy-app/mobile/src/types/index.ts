@@ -85,9 +85,10 @@ export interface Product {
   mlId: string;
   category: string;
   lastScrapedAt: number;
+  affiliateUrl?: string;
 }
 
-export type PaymentPurpose = 'class' | 'subscription' | 'subscriptionChange' | 'group' | 'store' | 'classPackage' | 'tournament';
+export type PaymentPurpose = 'class' | 'subscription' | 'subscriptionChange' | 'group' | 'classPackage' | 'tournament';
 
 export interface PaymentPreferenceResponse {
   url: string;

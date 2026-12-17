@@ -1,19 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, StyleSheet, Alert, ActivityIndicator, Linking } from 'react-native';
 import { doc, getDoc } from 'firebase/firestore';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { Product } from '@/types';
-import { createPaymentPreference } from '@/services/api';
 import { StoreStackParamList } from '@/navigation/StoreNavigator';
 
 type Props = NativeStackScreenProps<StoreStackParamList, 'ProductDetail'>;
 
-export default function ProductDetailScreen({ route, navigation }: Props) {
+export default function ProductDetailScreen({ route }: Props) {
   const { productId } = route.params;
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
-  const [buying, setBuying] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -23,23 +21,10 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
     })();
   }, [productId]);
 
-  const handleBuy = async () => {
+  const handleVisitListing = () => {
     if (!product) return;
-    setBuying(true);
-    try {
-      const { data } = await createPaymentPreference({
-        purpose: 'store',
-        purposeId: product.id,
-      });
-      navigation.navigate('PaymentCheckout', {
-        url: data.url,
-        paymentId: data.paymentId,
-      });
-    } catch (err: any) {
-      Alert.alert('No se pudo iniciar el pago', err?.message ?? 'Intenta nuevamente.');
-    } finally {
-      setBuying(false);
-    }
+    const url = product.affiliateUrl || product.mlUrl;
+    Linking.openURL(url).catch(() => Alert.alert('No se pudo abrir el enlace', 'Intenta nuevamente.'));
   };
 
   if (loading) {
@@ -69,8 +54,8 @@ export default function ProductDetailScreen({ route, navigation }: Props) {
         <Text style={styles.detail}>Categoria: {product.category}</Text>
         <Text style={styles.sourceNote}>Producto obtenido desde Mercado Libre. El stock y precio pueden variar.</Text>
 
-        <TouchableOpacity style={styles.button} onPress={handleBuy} disabled={buying}>
-          <Text style={styles.buttonText}>{buying ? 'Procesando...' : 'Comprar'}</Text>
+        <TouchableOpacity style={styles.button} onPress={handleVisitListing}>
+          <Text style={styles.buttonText}>Comprar en Mercado Libre</Text>
         </TouchableOpacity>
       </View>
     </ScrollView>

@@ -7,12 +7,11 @@ import { activateSubscription, getSubscriptionPrice, calculateProrationAmount, c
 import { activateClassPackage } from './classPackages';
 import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
 
-type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
+type Purpose = 'class' | 'group' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
 
 const PURPOSE_TITLES: Record<Purpose, string> = {
   class: 'Clase individual',
   group: 'Grupo de entrenamiento',
-  store: 'Producto tienda',
   subscription: 'Suscripcion',
   subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
@@ -39,11 +38,6 @@ async function resolveAmount(
     const groupSnap = await db.collection('trainingGroups').doc(purposeId).get();
     if (!groupSnap.exists) throw new HttpsError('not-found', 'Grupo no encontrado.');
     return (groupSnap.data() as any).monthlyPrice;
-  }
-  if (purpose === 'store') {
-    const productSnap = await db.collection('products').doc(purposeId).get();
-    if (!productSnap.exists) throw new HttpsError('not-found', 'Producto no encontrado.');
-    return Math.round((productSnap.data() as any).price);
   }
   if (purpose === 'classPackage') {
     const packageSnap = await db.collection('classPackages').doc(purposeId).get();
@@ -176,10 +170,6 @@ async function applyPaymentOutcome(
         tx.update(groupRef, { pendingMemberIds, waitlist });
       }
     });
-  } else if (purpose === 'store') {
-    // Los pagos de tienda no bloquean stock propio (el stock real vive en Mercado Libre);
-    // solo dejamos registro del pago para que la academia gestione el envio manualmente.
-    logger.info(`Pago de tienda ${authorized ? 'autorizado' : 'fallido'} para producto ${purposeId} de ${uid}`);
   } else if (purpose === 'subscription' && authorized) {
     await activateSubscription(uid, purposeId as 'basic' | 'plus' | 'pro');
   } else if (purpose === 'subscriptionChange' && authorized) {
@@ -310,8 +300,6 @@ async function reversePaymentOutcome(purpose: Purpose, purposeId: string, uid: s
     await Promise.all(
       packagesSnap.docs.map((d) => d.ref.update({ status: 'cancelled', remainingClasses: 0 }))
     );
-  } else if (purpose === 'store') {
-    logger.info(`Pago de tienda ${paymentId} reembolsado para producto ${purposeId} de ${uid}`);
   } else if (purpose === 'tournament') {
     // Si el torneo ya genero los grupos, sacar al jugador deja partidos jugados contra
     // alguien que ya no participa -- la academia tiene que resolver eso a mano (igual

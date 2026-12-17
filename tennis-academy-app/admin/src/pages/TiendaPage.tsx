@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, orderBy, query } from 'firebase/firestore';
+import { collection, deleteDoc, doc, onSnapshot, orderBy, query, updateDoc } from 'firebase/firestore';
 import { db } from '@/firebase/config';
 import { Product } from '@/types';
 import { refreshStoreProducts } from '@/services/api';
@@ -10,6 +10,8 @@ export default function TiendaPage() {
   const [searchTerm, setSearchTerm] = useState('raqueta de tenis');
   const [refreshing, setRefreshing] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [affiliateLinks, setAffiliateLinks] = useState<Record<string, string>>({});
+  const [savingLinkId, setSavingLinkId] = useState<string | null>(null);
 
   useEffect(() => {
     const q = query(collection(db, 'products'), orderBy('lastScrapedAt', 'desc'));
@@ -19,6 +21,19 @@ export default function TiendaPage() {
     });
     return unsubscribe;
   }, []);
+
+  const linkValue = (product: Product) => affiliateLinks[product.id] ?? product.affiliateUrl ?? '';
+
+  const handleSaveLink = async (product: Product) => {
+    setSavingLinkId(product.id);
+    try {
+      await updateDoc(doc(db, 'products', product.id), {
+        affiliateUrl: linkValue(product).trim() || null,
+      });
+    } finally {
+      setSavingLinkId(null);
+    }
+  };
 
   const handleRefresh = async () => {
     if (!searchTerm.trim()) return;
@@ -48,7 +63,10 @@ export default function TiendaPage() {
       <div className="card">
         <p style={{ marginTop: 0, color: 'var(--color-text-muted)', fontSize: 13 }}>
           Trae productos nuevos desde Mercado Libre buscando por termino. El catalogo tambien
-          se actualiza solo una vez al dia con las categorias por defecto.
+          se actualiza solo una vez al dia con las categorias por defecto. La app no cobra nada
+          por estos productos: el boton "Comprar" lleva al link de afiliado que cargues abajo
+          (de tu cuenta de Mercado Libre Afiliados) -- si no cargas uno, usa el link normal del
+          producto y no genera comision.
         </p>
         <div style={{ display: 'flex', gap: 8 }}>
           <input
@@ -77,6 +95,7 @@ export default function TiendaPage() {
                 <th>Producto</th>
                 <th>Categoria</th>
                 <th>Precio</th>
+                <th>Link de afiliado</th>
                 <th></th>
               </tr>
             </thead>
@@ -91,6 +110,21 @@ export default function TiendaPage() {
                   </td>
                   <td>{product.category}</td>
                   <td>{product.currency} {product.price.toLocaleString('es-CL')}</td>
+                  <td style={{ display: 'flex', gap: 6 }}>
+                    <input
+                      style={{ width: 200, padding: '6px 8px', border: '1px solid var(--color-border)', borderRadius: 6 }}
+                      placeholder="Pega aca tu link de afiliado"
+                      value={linkValue(product)}
+                      onChange={(e) => setAffiliateLinks({ ...affiliateLinks, [product.id]: e.target.value })}
+                    />
+                    <button
+                      className="btn-secondary btn"
+                      disabled={savingLinkId === product.id}
+                      onClick={() => handleSaveLink(product)}
+                    >
+                      {savingLinkId === product.id ? 'Guardando...' : 'Guardar'}
+                    </button>
+                  </td>
                   <td>
                     <button className="btn-danger btn" onClick={() => handleDelete(product)}>Quitar</button>
                   </td>

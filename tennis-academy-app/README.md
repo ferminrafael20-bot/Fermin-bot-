@@ -34,9 +34,14 @@ tennis-academy-app/
   preferencia de pago con la credencial privada y confirma el resultado via un
   webhook servidor-a-servidor (`mercadoPagoWebhook`); el celular nunca ve esa
   credencial ni decide si el pago fue aprobado.
-- **Tienda**: un scraper en Cloud Functions trae productos desde paginas de
-  busqueda de Mercado Libre (mismo metodo usado antes) y los guarda en
-  Firestore. La app solo lee ese catalogo cacheado.
+- **Tienda (marketplace de afiliados)**: un scraper en Cloud Functions trae
+  productos desde paginas de busqueda de Mercado Libre y los guarda en
+  Firestore; la app solo lee ese catalogo cacheado. No es una tienda propia:
+  la academia no cobra nada por estos productos ni los envia. El boton
+  "Comprar en Mercado Libre" abre el link de afiliado del producto (cargado
+  a mano desde el panel admin, con la cuenta de Mercado Libre Afiliados de
+  la academia) -- si no se cargo un link de afiliado, abre el link normal
+  del producto y esa venta no genera comision.
 
 ## Modelo de datos (Firestore)
 
@@ -49,7 +54,7 @@ tennis-academy-app/
 | `subscriptions/{id}` | historial de suscripciones (plan, descuento, vigencia) |
 | `payments/{id}` | cada pago via Mercado Pago (pending/authorized/failed) |
 | `affiliatedBrands/{id}` | marcas afiliadas y su codigo/% de descuento |
-| `products/{id}` | catalogo cacheado desde Mercado Libre |
+| `products/{id}` | catalogo cacheado desde Mercado Libre, con el link de afiliado opcional |
 | `coaches/{id}` | directorio de profesores (nombre, contacto, especialidad, activo) |
 | `classPackages/{id}` | catalogo de paquetes de clases comprables (cantidad de clases, precio, vigencia) |
 | `userPackages/{id}` | paquete ya comprado por un alumno (creditos usados/restantes, vencimiento) |
@@ -116,7 +121,7 @@ npm run dev             # abre http://localhost:5173
 Menu lateral colapsable (se puede achicar a solo iconos con el boton ◀/▶):
 - **Clases** → submenu *Clases grupales* (`trainingGroups`), *Clases particulares* (`classSlots`) y *Paquetes de clases* (`classPackages`): crear, editar, cancelar o eliminar clases/grupos asignando un profesor del directorio, y administrar el catalogo de paquetes (cantidad de clases, precio, dias de validez) que los alumnos compran desde la app y despues van agendando -- eligiendo dia y horario entre las clases particulares abiertas -- hasta gastar sus creditos.
 - **Profesores** (sin submenu): alta/edicion/baja del directorio de profesores -- nombre, foto, contacto, especialidad (particulares/grupales/ambas), activo/inactivo, y su sueldo fijo mensual + lo que se le paga por clase particular dictada y por grupo asignado (usado por "Honorarios profesores").
-- **Tienda**: dispara el scraper de Mercado Libre por termino de busqueda y permite quitar un producto mal traido.
+- **Tienda**: dispara el scraper de Mercado Libre por termino de busqueda, permite quitar un producto mal traido, y cargar/editar el link de afiliado de cada producto (el boton "Comprar" de la app usa ese link en vez de cobrar nada).
 - **Descuentos exclusivos**: alta/edicion/baja de marcas afiliadas (nombre, codigo, % de descuento, y opcionalmente un sitio web que muestra un boton "Visitar tienda" en la app -- pensado para el sponsor unico de la academia, sin QR ni validacion de codigos).
 - **Reservas**: listado de todas las reservas con alumno, clase y estado; permite cancelar la reserva de cualquier alumno (por ejemplo, si avisa por telefono).
 - **Pagos**: listado de todos los pagos (Mercado Pago) con alumno, concepto y estado; un pago aprobado se puede reembolsar con un boton -- Mercado Pago devuelve el dinero al medio de pago original y la app libera el cupo, la membresia de grupo o la suscripcion segun corresponda. Solo una cuenta `role: "admin"` ve el boton de reembolso.
