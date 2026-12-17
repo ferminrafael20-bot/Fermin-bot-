@@ -55,6 +55,9 @@ tennis-academy-app/
 | `userPackages/{id}` | paquete ya comprado por un alumno (creditos usados/restantes, vencimiento) |
 | `expenses/{id}` | gasto interno de la academia (canchas, cuerdas, pelotas, sueldos, adicionales, etc) |
 | `groupAttendance/{id}` | asistencia de un alumno a una clase grupal en un dia puntual |
+| `tournaments/{id}` | torneo (nivel, inscripcion, cierre de inscripcion, inscritos) |
+| `tournaments/{id}/groups/{id}` | grupo todos-contra-todos de un torneo (jugadores, tabla de posiciones) |
+| `tournaments/{id}/matches/{id}` | partido de un grupo (jugadores, resultado) |
 
 Las reglas de seguridad (`firestore.rules`) impiden que un usuario escriba
 directamente su rol, su suscripcion o el resultado de un pago: todo eso lo
@@ -117,6 +120,7 @@ Menu lateral colapsable (se puede achicar a solo iconos con el boton ◀/▶):
 - **Descuentos exclusivos**: alta/edicion/baja de marcas afiliadas (nombre, codigo, % de descuento, y opcionalmente un sitio web que muestra un boton "Visitar tienda" en la app -- pensado para el sponsor unico de la academia, sin QR ni validacion de codigos).
 - **Reservas**: listado de todas las reservas con alumno, clase y estado; permite cancelar la reserva de cualquier alumno (por ejemplo, si avisa por telefono).
 - **Pagos**: listado de todos los pagos (Mercado Pago) con alumno, concepto y estado; un pago aprobado se puede reembolsar con un boton -- Mercado Pago devuelve el dinero al medio de pago original y la app libera el cupo, la membresia de grupo o la suscripcion segun corresponda. Solo una cuenta `role: "admin"` ve el boton de reembolso.
+- **Torneos**: crear un torneo (nivel, inscripcion, cierre de inscripcion, cupo maximo opcional, cantidad de jugadores por grupo); el alumno se anota y paga la inscripcion desde la app. Cuando cierra el plazo, un boton "Generar grupos" reparte a los inscritos confirmados en grupos todos-contra-todos lo mas parejos posible y crea los partidos de cada grupo. Desde el detalle de cada torneo se carga el resultado de cada partido (sets ganados por cada jugador) y la tabla de posiciones se recalcula sola.
 - **Finanzas** → submenu:
   - *Gastos*: calculadora de canchas mensuales (precio x cancha, canchas a usar, dias del mes) que arma el gasto automaticamente, mas una planilla general de gastos por categoria (canchas, cuerdas, pelotas, sueldos, adicionales, otro).
   - *Honorarios profesores*: por mes, calcula cuanto se le debe a cada profesor (sueldo fijo + clases particulares dictadas ese mes x su tarifa + grupos asignados x su tarifa mensual).

@@ -29,6 +29,7 @@ const PURPOSE_LABEL: Record<Payment['purpose'], string> = {
   subscription: 'Suscripcion',
   subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
+  tournament: 'Inscripcion a torneo',
 };
 
 export default function PagosPage() {

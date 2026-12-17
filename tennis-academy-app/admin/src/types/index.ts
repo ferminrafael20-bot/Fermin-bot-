@@ -68,7 +68,7 @@ export interface Booking {
   createdAt: any;
 }
 
-export type PaymentPurpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage';
+export type PaymentPurpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
 export type PaymentStatus = 'pending' | 'authorized' | 'failed' | 'refunded';
 
 export interface Payment {
@@ -111,6 +111,52 @@ export interface ClassPackage {
   validityDays: number;
   description?: string;
   active: boolean;
+}
+
+export type TournamentStatus = 'open' | 'groups_generated' | 'completed' | 'cancelled';
+
+export interface Tournament {
+  id: string;
+  name: string;
+  level: Level;
+  description?: string;
+  registrationFee: number;
+  registrationDeadline: number; // epoch ms
+  maxParticipants?: number;
+  groupSize: number;
+  status: TournamentStatus;
+  participantIds: string[];
+  pendingHolds?: Record<string, { expiresAt: number }>;
+  createdAt: any;
+}
+
+export interface TournamentStanding {
+  played: number;
+  won: number;
+  lost: number;
+  setsWon: number;
+  setsLost: number;
+  points: number;
+}
+
+export interface TournamentGroup {
+  id: string;
+  name: string;
+  playerIds: string[];
+  standings?: Record<string, TournamentStanding>;
+}
+
+export type TournamentMatchStatus = 'pending' | 'completed';
+
+export interface TournamentMatch {
+  id: string;
+  groupId: string;
+  playerAId: string;
+  playerBId: string;
+  status: TournamentMatchStatus;
+  scoreA?: number;
+  scoreB?: number;
+  winnerId?: string;
 }
 
 // --- Administracion interna: gastos, honorarios y asistencia ---

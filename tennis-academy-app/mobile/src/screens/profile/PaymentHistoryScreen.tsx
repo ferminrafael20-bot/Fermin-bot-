@@ -20,6 +20,7 @@ const PURPOSE_LABELS: Record<PaymentPurpose, string> = {
   subscription: 'Suscripcion',
   subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
+  tournament: 'Inscripcion a torneo',
 };
 
 const STATUS_LABELS: Record<PaymentStatus, string> = {

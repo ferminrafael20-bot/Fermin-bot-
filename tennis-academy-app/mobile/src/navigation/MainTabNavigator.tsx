@@ -6,6 +6,7 @@ import GroupsNavigator from './GroupsNavigator';
 import SubscriptionNavigator from './SubscriptionNavigator';
 import StoreNavigator from './StoreNavigator';
 import ProfileNavigator from './ProfileNavigator';
+import TournamentsNavigator from './TournamentsNavigator';
 
 export type MainTabParamList = {
   Home: undefined;
@@ -13,6 +14,7 @@ export type MainTabParamList = {
   Groups: undefined;
   Subscription: undefined;
   Store: undefined;
+  Tournaments: undefined;
   Profile: undefined;
 };
 
@@ -26,6 +28,7 @@ export default function MainTabNavigator() {
       <Tab.Screen name="Groups" component={GroupsNavigator} options={{ title: 'Grupos' }} />
       <Tab.Screen name="Subscription" component={SubscriptionNavigator} options={{ title: 'Suscripcion' }} />
       <Tab.Screen name="Store" component={StoreNavigator} options={{ title: 'Tienda' }} />
+      <Tab.Screen name="Tournaments" component={TournamentsNavigator} options={{ title: 'Torneos' }} />
       <Tab.Screen name="Profile" component={ProfileNavigator} options={{ title: 'Perfil' }} />
     </Tab.Navigator>
   );

@@ -7,7 +7,7 @@ import { activateSubscription, getSubscriptionPrice, calculateProrationAmount, c
 import { activateClassPackage } from './classPackages';
 import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
 
-type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage';
+type Purpose = 'class' | 'group' | 'store' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
 
 const PURPOSE_TITLES: Record<Purpose, string> = {
   class: 'Clase individual',
@@ -16,6 +16,7 @@ const PURPOSE_TITLES: Record<Purpose, string> = {
   subscription: 'Suscripcion',
   subscriptionChange: 'Cambio de plan',
   classPackage: 'Paquete de clases',
+  tournament: 'Inscripcion a torneo',
 };
 
 // Calcula el monto real a cobrar en el servidor -- nunca se confia en un monto
@@ -58,6 +59,11 @@ async function resolveAmount(
     const { amountDue } = await calculateProrationAmount(uid, purposeId as 'basic' | 'plus' | 'pro');
     if (amountDue <= 0) throw new HttpsError('failed-precondition', 'Este cambio de plan no requiere pago.');
     return amountDue;
+  }
+  if (purpose === 'tournament') {
+    const tournamentSnap = await db.collection('tournaments').doc(purposeId).get();
+    if (!tournamentSnap.exists) throw new HttpsError('not-found', 'Torneo no encontrado.');
+    return (tournamentSnap.data() as any).registrationFee;
   }
   throw new HttpsError('invalid-argument', 'Proposito de pago invalido.');
 }
@@ -180,6 +186,21 @@ async function applyPaymentOutcome(
     await changeActiveSubscriptionPlan(uid, purposeId as 'basic' | 'plus' | 'pro');
   } else if (purpose === 'classPackage' && authorized) {
     await activateClassPackage(uid, purposeId, paymentId);
+  } else if (purpose === 'tournament') {
+    const tournamentRef = db.collection('tournaments').doc(purposeId);
+    await db.runTransaction(async (tx) => {
+      const tournamentSnap = await tx.get(tournamentRef);
+      if (!tournamentSnap.exists) return;
+      const tournament = tournamentSnap.data() as any;
+      const pendingHolds = { ...(tournament.pendingHolds || {}) };
+      delete pendingHolds[uid];
+      if (authorized) {
+        const participantIds = Array.from(new Set([...(tournament.participantIds || []), uid]));
+        tx.update(tournamentRef, { pendingHolds, participantIds });
+      } else {
+        tx.update(tournamentRef, { pendingHolds });
+      }
+    });
   }
 }
 
@@ -291,6 +312,14 @@ async function reversePaymentOutcome(purpose: Purpose, purposeId: string, uid: s
     );
   } else if (purpose === 'store') {
     logger.info(`Pago de tienda ${paymentId} reembolsado para producto ${purposeId} de ${uid}`);
+  } else if (purpose === 'tournament') {
+    // Si el torneo ya genero los grupos, sacar al jugador deja partidos jugados contra
+    // alguien que ya no participa -- la academia tiene que resolver eso a mano (igual
+    // que un paquete de clases con creditos ya usados).
+    const tournamentRef = db.collection('tournaments').doc(purposeId);
+    await tournamentRef.update({
+      participantIds: FieldValue.arrayRemove(uid),
+    });
   }
 }
 

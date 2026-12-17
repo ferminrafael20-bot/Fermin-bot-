@@ -10,3 +10,9 @@ export { cancelSubscription, changeSubscriptionPlan } from './subscriptions';
 export { scheduleClassFromPackage } from './classPackages';
 export { createPaymentPreference, mercadoPagoWebhook, paymentReturn, refundPayment } from './payments';
 export { refreshStoreProducts, refreshStoreProductsScheduled } from './scraper';
+export {
+  registerForTournament,
+  releaseExpiredTournamentHolds,
+  generateTournamentGroups,
+  recordMatchResult,
+} from './tournaments';

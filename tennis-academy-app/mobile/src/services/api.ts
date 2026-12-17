@@ -65,3 +65,9 @@ export const scheduleClassFromPackage = httpsCallable<
   { userPackageId: string; slotId: string },
   { bookingId: string }
 >(functions, 'scheduleClassFromPackage');
+
+// --- Torneos ---
+export const registerForTournament = httpsCallable<{ tournamentId: string }, { ok: true }>(
+  functions,
+  'registerForTournament'
+);

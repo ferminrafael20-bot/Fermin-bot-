@@ -107,5 +107,22 @@ service cloud.firestore {
     match /groupAttendance/{attendanceId} {
       allow read, write: if isCoach();
     }
+
+    // --- Tournaments (catalog managed by a coach/admin from the admin panel) ---
+    match /tournaments/{tournamentId} {
+      allow read: if isSignedIn();
+      allow create, update, delete: if isCoach();
+
+      // Groups and matches are only ever written by Cloud Functions (Admin SDK) --
+      // generateTournamentGroups and recordMatchResult in functions/src/tournaments.ts.
+      match /groups/{groupId} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
+      match /matches/{matchId} {
+        allow read: if isSignedIn();
+        allow write: if false;
+      }
+    }
   }
 }

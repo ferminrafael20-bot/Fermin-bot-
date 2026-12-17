@@ -87,7 +87,7 @@ export interface Product {
   lastScrapedAt: number;
 }
 
-export type PaymentPurpose = 'class' | 'subscription' | 'subscriptionChange' | 'group' | 'store' | 'classPackage';
+export type PaymentPurpose = 'class' | 'subscription' | 'subscriptionChange' | 'group' | 'store' | 'classPackage' | 'tournament';
 
 export interface PaymentPreferenceResponse {
   url: string;
@@ -105,6 +105,50 @@ export interface ClassPackage {
   validityDays: number;
   description?: string;
   active: boolean;
+}
+
+// --- Torneos (formato todos-contra-todos por grupos) ---
+export type TournamentStatus = 'open' | 'groups_generated' | 'completed' | 'cancelled';
+
+export interface Tournament {
+  id: string;
+  name: string;
+  level: 'principiante' | 'intermedio' | 'avanzado';
+  description?: string;
+  registrationFee: number;
+  registrationDeadline: number; // epoch ms
+  maxParticipants?: number;
+  groupSize: number;
+  status: TournamentStatus;
+  participantIds: string[];
+  pendingHolds?: Record<string, { expiresAt: number }>;
+}
+
+export interface TournamentStanding {
+  played: number;
+  won: number;
+  lost: number;
+  setsWon: number;
+  setsLost: number;
+  points: number;
+}
+
+export interface TournamentGroup {
+  id: string;
+  name: string;
+  playerIds: string[];
+  standings?: Record<string, TournamentStanding>;
+}
+
+export interface TournamentMatch {
+  id: string;
+  groupId: string;
+  playerAId: string;
+  playerBId: string;
+  status: 'pending' | 'completed';
+  scoreA?: number;
+  scoreB?: number;
+  winnerId?: string;
 }
 
 export type UserPackageStatus = 'active' | 'completed' | 'expired';
