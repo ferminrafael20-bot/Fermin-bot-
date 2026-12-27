@@ -1,7 +1,8 @@
+import { Platform } from 'react-native';
 import { initializeApp, getApps, getApp } from 'firebase/app';
-// getReactNativePersistence solo esta tipado en la build RN de @firebase/auth; el
-// bundler de Expo/Metro la resuelve igual en tiempo de ejecucion, pero "tsc" (usado por
-// npm run typecheck) resuelve el paquete web y no encuentra el tipo. Ver mobile/README.
+// getReactNativePersistence solo esta tipado (y solo existe en tiempo de ejecucion) en
+// la build RN de @firebase/auth; en web no existe esa funcion -- ahi alcanza con
+// getAuth(), que ya persiste solo en el storage del navegador. Ver mobile/README.
 // @ts-ignore
 import { initializeAuth, getReactNativePersistence, getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
@@ -27,11 +28,12 @@ const wasAlreadyInitialized = getApps().length > 0;
 export const firebaseApp = wasAlreadyInitialized ? getApp() : initializeApp(firebaseConfig);
 
 // initializeAuth con persistencia solo puede llamarse una vez por instancia de la app.
-export const auth = wasAlreadyInitialized
-  ? getAuth(firebaseApp)
-  : initializeAuth(firebaseApp, {
-      persistence: getReactNativePersistence(AsyncStorage),
-    });
+export const auth =
+  wasAlreadyInitialized || Platform.OS === 'web'
+    ? getAuth(firebaseApp)
+    : initializeAuth(firebaseApp, {
+        persistence: getReactNativePersistence(AsyncStorage),
+      });
 
 export const db = getFirestore(firebaseApp);
 

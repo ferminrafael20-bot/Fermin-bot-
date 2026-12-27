@@ -140,10 +140,50 @@ Para publicarlo (Firebase Hosting, gratis para este tamano de trafico):
 ```bash
 npm run build
 cd ..
-firebase deploy --only hosting
+firebase deploy --only hosting:admin
 ```
 
-### 5. Generar el APK/IPA descargable
+### 5. Version web de la app (para "Agregar a inicio" sin pasar por ninguna tienda)
+Ademas del APK/IPA, la misma app se puede exportar a web y publicarla en Firebase
+Hosting -- cualquiera entra con el link desde Safari/Chrome y la puede "agregar a la
+pantalla de inicio" como si fuera una app (icono propio, sin la barra del navegador),
+sin pasar por Google Play ni por Apple. Es ideal para iPhone, donde instalar el APK no
+es una opcion y la alternativa (TestFlight) requiere pagar la cuenta de Apple Developer.
+
+**Una sola vez**, crea el sitio de Hosting para la web app (el nombre tiene que ser
+unico en todo Firebase; si "rd-tennis-academy-app" ya esta tomado, elegi otro y
+actualiza `WEB_APP_URL` en `functions/.env` y los targets de `.firebaserc` con el mismo
+nombre):
+```bash
+firebase hosting:sites:create rd-tennis-academy-app
+firebase target:apply hosting admin rd-tennis-academy
+firebase target:apply hosting app rd-tennis-academy-app
+```
+Completa `WEB_APP_URL` en `functions/.env` (ver `.env.example`) con la URL de ese sitio
+(`https://rd-tennis-academy-app.web.app` si usaste el nombre sugerido) y volve a
+desplegar las functions (`firebase deploy --only functions`) para que
+`paymentReturn` sepa mandar de vuelta a la web app a quien paga desde el navegador.
+
+Despues, para compilar y publicar la web app:
+```bash
+cd tennis-academy-app/mobile
+npm install
+cp .env.example .env   # misma config que usaste para el resto de mobile/
+npm run build:web      # exporta a mobile/dist/ y le agrega los meta tags de iOS
+cd ..
+firebase deploy --only hosting:app
+```
+El pago (Mercado Pago) funciona igual que en la app nativa, pero sin WebView: se
+redirige la pestana entera al checkout y, al volver, la propia web app retoma la
+confirmacion (`WebPaymentReturnListener`). Lo unico que no tiene esta version es
+`react-native-webview`, que no existe en web -- Metro resuelve solo el archivo
+`PaymentCheckoutScreen.web.tsx` en vez de `.native.tsx` gracias al sufijo de archivo.
+
+Para "agregar a inicio": en iPhone, abrir el link en **Safari** (no funciona desde
+Chrome en iOS) → boton de Compartir → "Agregar a inicio". En Android, Chrome ofrece
+"Instalar app" o "Agregar a pantalla de inicio" solo.
+
+### 6. Generar el APK/IPA descargable
 Este proyecto usa [EAS Build](https://docs.expo.dev/build/introduction/), que
 compila en la nube de Expo (no requiere Android Studio/Xcode instalados):
 ```bash
@@ -166,6 +206,12 @@ usuario con `role: "admin"`. Para crear el primero:
 
 ## Notas importantes
 
+- **Version web**: cubre el flujo principal (login, reservar/pagar, suscripcion,
+  torneos, perfil) porque React Navigation y el SDK de Firebase para web ya andan
+  igual sin cambios. No se probo a fondo cada pantalla en un navegador real -- si
+  algo se ve raro en web, lo mas probable es un detalle de estilos (RN usa flexbox
+  por defecto en todos lados, pero no todos los estilos de React Native tienen un
+  equivalente exacto en CSS) y no un error de logica.
 - **Scraping de Mercado Libre**: es el mismo metodo (parsear el HTML publico
   de resultados de busqueda) que se uso en el proyecto anterior. Es fragil por
   naturaleza -- si Mercado Libre cambia su HTML, `scrapeSearch` en

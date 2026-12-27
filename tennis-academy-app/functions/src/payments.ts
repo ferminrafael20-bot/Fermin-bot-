@@ -5,7 +5,7 @@ import { FieldValue } from 'firebase-admin/firestore';
 import { Preference, Payment, PaymentRefund } from 'mercadopago';
 import { activateSubscription, getSubscriptionPrice, calculateProrationAmount, changeActiveSubscriptionPlan } from './subscriptions';
 import { activateClassPackage } from './classPackages';
-import { getMercadoPagoClient, getNotificationUrl, getReturnUrl } from './mercadopago';
+import { getMercadoPagoClient, getNotificationUrl, getReturnUrl, getWebAppUrl } from './mercadopago';
 
 type Purpose = 'class' | 'group' | 'subscription' | 'subscriptionChange' | 'classPackage' | 'tournament';
 
@@ -65,56 +65,63 @@ async function resolveAmount(
 // Reemplaza createWebpayTransaction: crea una preferencia de pago de Mercado Pago
 // (Checkout Pro) para cualquier proposito de cobro de la app. El monto siempre se
 // recalcula en el servidor via resolveAmount.
-export const createPaymentPreference = onCall<{ purpose: Purpose; purposeId: string }>(
-  async (request) => {
-    const uid = request.auth?.uid;
-    if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
+export const createPaymentPreference = onCall<{
+  purpose: Purpose;
+  purposeId: string;
+  platform?: 'native' | 'web';
+}>(async (request) => {
+  const uid = request.auth?.uid;
+  if (!uid) throw new HttpsError('unauthenticated', 'Debes iniciar sesion.');
 
-    const { purpose, purposeId } = request.data;
-    if (!purpose || !purposeId) throw new HttpsError('invalid-argument', 'Faltan datos del pago.');
+  const { purpose, purposeId, platform } = request.data;
+  if (!purpose || !purposeId) throw new HttpsError('invalid-argument', 'Faltan datos del pago.');
 
-    const amount = await resolveAmount(purpose, purposeId, uid);
-    const paymentRef = db.collection('payments').doc();
+  const amount = await resolveAmount(purpose, purposeId, uid);
+  const paymentRef = db.collection('payments').doc();
 
-    const client = getMercadoPagoClient();
-    const preference = await new Preference(client).create({
-      body: {
-        items: [
-          {
-            id: purposeId,
-            title: PURPOSE_TITLES[purpose],
-            quantity: 1,
-            unit_price: amount,
-            currency_id: 'CLP',
-          },
-        ],
-        external_reference: paymentRef.id,
-        notification_url: getNotificationUrl(),
-        back_urls: {
-          success: getReturnUrl(),
-          pending: getReturnUrl(),
-          failure: getReturnUrl(),
+  // paymentReturn (mas abajo) necesita saber si redirigir al esquema propio de la app
+  // nativa o de vuelta a la web app -- se lo pasamos como query param, Mercado Pago lo
+  // conserva y lo reenvia tal cual al redirigir.
+  const returnUrl = `${getReturnUrl()}?platform=${platform === 'web' ? 'web' : 'native'}`;
+
+  const client = getMercadoPagoClient();
+  const preference = await new Preference(client).create({
+    body: {
+      items: [
+        {
+          id: purposeId,
+          title: PURPOSE_TITLES[purpose],
+          quantity: 1,
+          unit_price: amount,
+          currency_id: 'CLP',
         },
-        auto_return: 'approved',
+      ],
+      external_reference: paymentRef.id,
+      notification_url: getNotificationUrl(),
+      back_urls: {
+        success: returnUrl,
+        pending: returnUrl,
+        failure: returnUrl,
       },
-    });
+      auto_return: 'approved',
+    },
+  });
 
-    const checkoutUrl = preference.init_point || preference.sandbox_init_point;
-    if (!checkoutUrl) throw new HttpsError('internal', 'Mercado Pago no devolvio una URL de pago.');
+  const checkoutUrl = preference.init_point || preference.sandbox_init_point;
+  if (!checkoutUrl) throw new HttpsError('internal', 'Mercado Pago no devolvio una URL de pago.');
 
-    await paymentRef.set({
-      userId: uid,
-      purpose,
-      purposeId,
-      amount,
-      mpPreferenceId: preference.id,
-      status: 'pending',
-      createdAt: FieldValue.serverTimestamp(),
-    });
+  await paymentRef.set({
+    userId: uid,
+    purpose,
+    purposeId,
+    amount,
+    mpPreferenceId: preference.id,
+    status: 'pending',
+    createdAt: FieldValue.serverTimestamp(),
+  });
 
-    return { paymentId: paymentRef.id, url: checkoutUrl };
-  }
-);
+  return { paymentId: paymentRef.id, url: checkoutUrl };
+});
 
 async function applyPaymentOutcome(
   purpose: Purpose,
@@ -348,12 +355,24 @@ export const refundPayment = onCall<{ paymentId: string }>(async (request) => {
 });
 
 // Punto de retorno publico al que Mercado Pago redirige el navegador del usuario luego
-// de pagar (back_urls). Redirige al esquema propio de la app para que el WebView del
-// checkout lo intercepte (ver mobile/src/screens/payment/PaymentCheckoutScreen.tsx). La
-// confirmacion real del pago nunca depende de esta pagina, sino del webhook de arriba.
+// de pagar (back_urls). Si viene de la app nativa (platform=native, o ausente -- valor
+// por defecto para no romper preferencias viejas), redirige al esquema propio de la app
+// para que el WebView del checkout lo intercepte (ver
+// mobile/src/screens/payment/PaymentCheckoutScreen.native.tsx). Si viene de la web
+// (platform=web), redirige a la propia web app, que retoma la confirmacion desde ahi
+// (ver mobile/src/components/WebPaymentReturnListener.tsx). La confirmacion real del
+// pago nunca depende de esta pagina en ningun caso, sino del webhook de arriba.
 export const paymentReturn = onRequest((req, res) => {
   const status = (req.query?.collection_status || req.query?.status || '') as string;
   const externalReference = (req.query?.external_reference || '') as string;
+  const platform = (req.query?.platform || 'native') as string;
+
+  if (platform === 'web') {
+    const redirectUrl = `${getWebAppUrl()}/?status=${encodeURIComponent(status)}&paymentId=${encodeURIComponent(externalReference)}`;
+    res.redirect(302, redirectUrl);
+    return;
+  }
+
   const redirectUrl = `academiatenis://payment-return?status=${encodeURIComponent(status)}&paymentId=${encodeURIComponent(externalReference)}`;
   res.set('Content-Type', 'text/html');
   res.send(`<!DOCTYPE html><html><body onload="location.href='${redirectUrl}'">

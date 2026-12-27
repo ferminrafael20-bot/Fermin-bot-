@@ -1,10 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { View, ActivityIndicator, StyleSheet, Alert, Text } from 'react-native';
 import { WebView, WebViewNavigation } from 'react-native-webview';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '@/firebase/config';
-import { PaymentStatus } from '@/types';
+import { usePaymentConfirmation } from '@/hooks/usePaymentConfirmation';
 
 type Params = { url: string; paymentId: string };
 type Props = NativeStackScreenProps<{ PaymentCheckout: Params }, 'PaymentCheckout'>;
@@ -17,48 +15,29 @@ type Props = NativeStackScreenProps<{ PaymentCheckout: Params }, 'PaymentCheckou
 // payments/{paymentId} de forma asincrona -- por eso esta pantalla escucha ese
 // documento en vez de llamar a una funcion de "confirmar".
 const RETURN_URL_MARKER = 'academiatenis://payment-return';
-const CONFIRMATION_TIMEOUT_MS = 20000;
 
 export default function PaymentCheckoutScreen({ route, navigation }: Props) {
   const { url, paymentId } = route.params;
   const [waitingForWebhook, setWaitingForWebhook] = useState(false);
   const handledRef = useRef(false);
-  const resolvedRef = useRef(false);
 
-  useEffect(() => {
-    if (!waitingForWebhook) return;
-
-    const unsubscribe = onSnapshot(doc(db, 'payments', paymentId), (snap) => {
-      const status = snap.data()?.status as PaymentStatus | undefined;
-      if (resolvedRef.current || (status !== 'authorized' && status !== 'failed')) return;
-      resolvedRef.current = true;
-
-      if (status === 'authorized') {
-        Alert.alert('Pago exitoso', 'Tu pago fue confirmado correctamente.', [
-          { text: 'Listo', onPress: () => navigation.popToTop() },
-        ]);
-      } else {
-        Alert.alert('Pago rechazado', 'Mercado Pago rechazo el pago. Intenta nuevamente.', [
-          { text: 'Ok', onPress: () => navigation.goBack() },
-        ]);
-      }
-    });
-
-    const timeout = setTimeout(() => {
-      if (resolvedRef.current) return;
-      resolvedRef.current = true;
+  usePaymentConfirmation(waitingForWebhook ? paymentId : null, (status) => {
+    if (status === 'authorized') {
+      Alert.alert('Pago exitoso', 'Tu pago fue confirmado correctamente.', [
+        { text: 'Listo', onPress: () => navigation.popToTop() },
+      ]);
+    } else if (status === 'failed') {
+      Alert.alert('Pago rechazado', 'Mercado Pago rechazo el pago. Intenta nuevamente.', [
+        { text: 'Ok', onPress: () => navigation.goBack() },
+      ]);
+    } else {
       Alert.alert(
         'Seguimos confirmando tu pago',
         'Esto puede tardar unos minutos. Revisa el historial de pagos mas tarde.',
         [{ text: 'Ok', onPress: () => navigation.popToTop() }]
       );
-    }, CONFIRMATION_TIMEOUT_MS);
-
-    return () => {
-      unsubscribe();
-      clearTimeout(timeout);
-    };
-  }, [waitingForWebhook, paymentId, navigation]);
+    }
+  });
 
   const handleShouldStartLoad = (navState: WebViewNavigation) => {
     if (navState.url.startsWith(RETURN_URL_MARKER)) {

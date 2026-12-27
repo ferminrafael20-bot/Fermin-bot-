@@ -24,6 +24,14 @@
         "backgroundColor": "#ffffff"
       }
     },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "name": "RD Tennis Academy",
+      "shortName": "RD Tennis",
+      "themeColor": "#9e65d6",
+      "backgroundColor": "#ffffff"
+    },
     "plugins": [],
     "extra": {
       "eas": {

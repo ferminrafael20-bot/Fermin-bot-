@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '@/firebase/config';
 import { PaymentPurpose, PaymentPreferenceResponse, SubscriptionPlan } from '@/types';
@@ -45,14 +46,21 @@ export const changeSubscriptionPlan = httpsCallable<
 >(functions, 'changeSubscriptionPlan');
 
 // --- Pagos via Mercado Pago (Checkout Pro) ---
-// Entrada unica para cobrar cualquier proposito de la app (clase, grupo, tienda,
-// suscripcion o paquete de clases). purposeId es el id de la reserva, del grupo, del
-// producto, del plan, o del paquete, segun corresponda -- el monto siempre lo calcula
-// el servidor, nunca se envia desde la app.
-export const createPaymentPreference = httpsCallable<
-  { purpose: PaymentPurpose; purposeId: string },
+// Entrada unica para cobrar cualquier proposito de la app (clase, grupo, suscripcion,
+// cambio de plan, paquete de clases o torneo). purposeId es el id de la reserva, del
+// grupo, del plan, del paquete o del torneo, segun corresponda -- el monto siempre lo
+// calcula el servidor, nunca se envia desde la app.
+const _createPaymentPreference = httpsCallable<
+  { purpose: PaymentPurpose; purposeId: string; platform: 'native' | 'web' },
   PaymentPreferenceResponse
 >(functions, 'createPaymentPreference');
+
+// El backend necesita saber si redirigir de vuelta al esquema propio de la app nativa o
+// a la web app cuando Mercado Pago confirma el pago (ver paymentReturn en
+// functions/src/payments.ts) -- se lo agregamos aca para no tener que pasarlo desde cada
+// pantalla que inicia un pago.
+export const createPaymentPreference = (data: { purpose: PaymentPurpose; purposeId: string }) =>
+  _createPaymentPreference({ ...data, platform: Platform.OS === 'web' ? 'web' : 'native' });
 
 // --- Tienda / Mercado Libre ---
 export const refreshStoreProducts = httpsCallable<{ query: string }, { added: number }>(
