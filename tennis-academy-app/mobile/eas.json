@@ -5,6 +5,7 @@
   },
   "build": {
     "preview": {
+      "channel": "preview",
       "distribution": "internal",
       "node": "22.22.2",
       "android": {
@@ -12,6 +13,7 @@
       }
     },
     "production": {
+      "channel": "production",
       "distribution": "internal",
       "node": "22.22.2",
       "android": {

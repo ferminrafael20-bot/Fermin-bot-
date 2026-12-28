@@ -195,7 +195,42 @@ eas build --platform android --profile production   # genera el APK/AAB
 El comando entrega un link de descarga directa del APK al terminar. Para iOS
 se necesita una cuenta de Apple Developer.
 
-### 6. Primer usuario administrador
+### 7. Actualizaciones automaticas (sin generar un APK nuevo cada vez)
+La mayoria de los cambios (pantallas nuevas, ajustes de estilo, arreglos, logica
+de Firebase) son solo JavaScript -- no hace falta volver a compilar un APK para
+esos. El proyecto ya tiene configurado [EAS Update](https://docs.expo.dev/eas-update/introduction/)
+(`expo-updates` instalado, `runtimeVersion.policy: "fingerprint"` y `updates.url`
+en `app.json`, `channel` por perfil en `eas.json`), y la app revisa sola si hay una
+actualizacion apenas arranca (`src/hooks/useAutoUpdate.ts`) -- si hay una la baja y
+se reinicia sola, sin que el alumno tenga que hacer nada.
+
+Para que quede andando necesitas, **una sola vez**:
+1. Completar `updates.url` en `app.json` con tu `projectId` real (la misma que ya
+   tenes en `extra.eas.projectId` -- son el mismo numero, en dos lugares distintos
+   porque `git pull` solo sabe restaurar el que ya tenias de antes, no el campo
+   nuevo).
+2. Generar un APK nuevo (`eas build --platform android --profile production`) --
+   este es el que "activa" expo-updates en el telefono; los APKs que ya repartiste
+   antes no lo tienen y van a seguir sin recibir actualizaciones.
+
+De ahi en adelante, para un cambio que sea solo codigo (no agrego un paquete nativo
+nuevo ni toco la config nativa de `app.json`):
+```bash
+cd tennis-academy-app/mobile
+eas update --branch production --message "Lo que cambiaste"
+```
+Los alumnos la reciben la proxima vez que abren la app, sin instalar nada.
+
+**Cuando SI hace falta un APK nuevo** (`eas build` de nuevo, no alcanza con
+`eas update`): agregaste una libreria con codigo nativo (como pasaba con
+`expo-font`/`expo-splash-screen`/`@expo/vector-icons` en este mismo cambio), o
+tocaste algo nativo de `app.json` (icono, permisos, el `package`/`bundleIdentifier`,
+etc). Gracias al `runtimeVersion.policy: "fingerprint"`, si te equivocas y
+publicas un `eas update` que en realidad necesitaba un APK nuevo, no pasa nada
+grave: los telefonos que tienen la version vieja simplemente no reciben ese
+update (siguen andando con lo que ya tenian) en vez de romperse.
+
+### 8. Primer usuario administrador
 El panel de administracion y la app movil dependen de que exista al menos un
 usuario con `role: "admin"`. Para crear el primero:
 1. Registrate normalmente desde la app movil (queda con `role: "student"`).

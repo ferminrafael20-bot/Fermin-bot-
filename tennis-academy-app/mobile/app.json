@@ -33,6 +33,12 @@
       "backgroundColor": "#ffffff"
     },
     "plugins": [],
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/REEMPLAZAR_CON_TU_EAS_PROJECT_ID"
+    },
     "extra": {
       "eas": {
         "projectId": "REEMPLAZAR_CON_TU_EAS_PROJECT_ID"

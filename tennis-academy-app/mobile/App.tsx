@@ -11,10 +11,13 @@ import {
 import { AuthProvider } from '@/context/AuthContext';
 import RootNavigator from '@/navigation/RootNavigator';
 import WebPaymentReturnListener from '@/components/WebPaymentReturnListener';
+import { useAutoUpdate } from '@/hooks/useAutoUpdate';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 export default function App() {
+  useAutoUpdate();
+
   const [fontsLoaded] = useFonts({
     Poppins_600SemiBold,
     Poppins_700Bold,
