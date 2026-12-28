@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { TrainingGroup } from '@/types';
 import { joinTrainingGroup, leaveTrainingGroup, createPaymentPreference } from '@/services/api';
 import { GroupsStackParamList } from '@/navigation/GroupsNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<GroupsStackParamList, 'GroupsList'>;
 
@@ -88,7 +89,7 @@ export default function GroupsListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -102,34 +103,41 @@ export default function GroupsListScreen({ navigation }: Props) {
       ListEmptyComponent={<Text style={styles.empty}>Aun no hay grupos de entrenamiento creados.</Text>}
       renderItem={({ item }) => (
         <View style={styles.card}>
-          <Text style={styles.title}>{item.name}</Text>
-          <Text style={styles.detail}>Nivel: {item.level} · Profesor: {item.coachName}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{item.name}</Text>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{item.level.toUpperCase()}</Text>
+            </View>
+          </View>
+          <Text style={styles.detail}>Profesor: {item.coachName}</Text>
           <Text style={styles.detail}>{item.schedule}</Text>
           <Text style={styles.detail}>Cupos: {item.memberIds.length}/{item.capacity}</Text>
-          <Text style={styles.price}>${item.monthlyPrice.toLocaleString('es-CL')} / mes</Text>
-          {isMember(item) ? (
-            <TouchableOpacity style={styles.dangerButton} disabled={busyId === item.id} onPress={() => handleLeave(item)}>
-              <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'Salir del grupo'}</Text>
-            </TouchableOpacity>
-          ) : isPending(item) ? (
-            <TouchableOpacity style={styles.button} disabled={busyId === item.id} onPress={() => handlePay(item)}>
-              <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'Pagar ahora'}</Text>
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={styles.button}
-              disabled={busyId === item.id}
-              onPress={() => handleJoin(item)}
-            >
-              <Text style={styles.buttonText}>
-                {busyId === item.id
-                  ? 'Procesando...'
-                  : item.memberIds.length + (item.pendingMemberIds?.length ?? 0) >= item.capacity
-                  ? 'Anotarme a lista de espera'
-                  : 'Anotarme y pagar'}
-              </Text>
-            </TouchableOpacity>
-          )}
+          <View style={styles.row}>
+            <Text style={styles.price}>${item.monthlyPrice.toLocaleString('es-CL')}<Text style={styles.priceUnit}> /mes</Text></Text>
+            {isMember(item) ? (
+              <TouchableOpacity style={styles.dangerButton} disabled={busyId === item.id} onPress={() => handleLeave(item)}>
+                <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'SALIR'}</Text>
+              </TouchableOpacity>
+            ) : isPending(item) ? (
+              <TouchableOpacity style={styles.button} disabled={busyId === item.id} onPress={() => handlePay(item)}>
+                <Text style={styles.buttonText}>{busyId === item.id ? 'Procesando...' : 'PAGAR AHORA'}</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity
+                style={styles.button}
+                disabled={busyId === item.id}
+                onPress={() => handleJoin(item)}
+              >
+                <Text style={styles.buttonText}>
+                  {busyId === item.id
+                    ? 'Procesando...'
+                    : item.memberIds.length + (item.pendingMemberIds?.length ?? 0) >= item.capacity
+                    ? 'LISTA DE ESPERA'
+                    : 'ANOTARME'}
+                </Text>
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       )}
     />
@@ -137,14 +145,19 @@ export default function GroupsListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
-  dangerButton: { backgroundColor: '#b71c1c', borderRadius: 8, padding: 10 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 6 },
+  title: { flex: 1, fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text },
+  badge: { backgroundColor: COLORS.primaryLight, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 10 },
+  badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.primaryDark },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
+  price: { fontFamily: FONTS.display, fontSize: 19, color: COLORS.primaryDark },
+  priceUnit: { fontFamily: FONTS.displaySemiBold, fontSize: 12, color: COLORS.textMuted },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, paddingVertical: 11, paddingHorizontal: 16 },
+  dangerButton: { backgroundColor: COLORS.danger, borderRadius: RADIUS.md, paddingVertical: 11, paddingHorizontal: 16 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 12 },
 });

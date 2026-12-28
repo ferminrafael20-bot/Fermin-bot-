@@ -4,6 +4,7 @@ import { collection, onSnapshot, orderBy, query, where } from 'firebase/firestor
 import { db } from '@/firebase/config';
 import { useAuth } from '@/context/AuthContext';
 import { PaymentPurpose, PaymentStatus } from '@/types';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 interface PaymentRecord {
   id: string;
@@ -58,7 +59,7 @@ export default function PaymentHistoryScreen() {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -89,13 +90,13 @@ export default function PaymentHistoryScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 8 },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  title: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 4 },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 8 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  amount: { fontSize: 16, fontWeight: '700', color: '#9e65d6' },
-  status: { fontSize: 14, fontWeight: '600' },
+  amount: { fontFamily: FONTS.display, fontSize: 16, color: COLORS.primaryDark },
+  status: { fontSize: 14, fontWeight: '700' },
 });

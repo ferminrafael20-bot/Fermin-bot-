@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Booking, ClassSlot } from '@/types';
 import { cancelBooking, createPaymentPreference } from '@/services/api';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'MyBookings'>;
 
@@ -99,7 +100,7 @@ export default function MyBookingsScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -162,20 +163,20 @@ export default function MyBookingsScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  pendingCard: { borderWidth: 1, borderColor: '#9e65d6' },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  sectionTitle: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 12 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  pendingCard: { borderWidth: 2, borderColor: COLORS.primary },
   pendingNote: { fontSize: 12, color: '#b8860b', marginBottom: 10 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 10 },
+  title: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 4 },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 10 },
   row: { flexDirection: 'row', gap: 10 },
-  button: { flex: 1, borderRadius: 8, padding: 10 },
-  payButton: { backgroundColor: '#9e65d6' },
-  secondaryButton: { backgroundColor: '#ede3f7' },
-  secondaryButtonText: { color: '#9e65d6', textAlign: 'center', fontWeight: '600' },
-  dangerButton: { backgroundColor: '#b71c1c' },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  button: { flex: 1, borderRadius: RADIUS.md, padding: 11 },
+  payButton: { backgroundColor: COLORS.primary },
+  secondaryButton: { backgroundColor: COLORS.primaryLight },
+  secondaryButtonText: { color: COLORS.primaryDark, textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 12 },
+  dangerButton: { backgroundColor: COLORS.danger },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 12 },
 });

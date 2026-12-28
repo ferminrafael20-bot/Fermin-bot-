@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '@/context/AuthContext';
 import { ProfileStackParamList } from '@/navigation/ProfileNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<ProfileStackParamList, 'Profile'>;
 
@@ -40,12 +41,12 @@ export default function ProfileScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 20, backgroundColor: '#f5f5f5' },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 20, marginBottom: 20, elevation: 2 },
-  name: { fontSize: 20, fontWeight: '700', marginBottom: 6 },
-  detail: { fontSize: 14, color: '#555', marginBottom: 4 },
-  historyButton: { backgroundColor: '#ede3f7', borderRadius: 8, padding: 14, marginBottom: 12 },
-  historyButtonText: { color: '#9e65d6', textAlign: 'center', fontWeight: '600' },
-  button: { backgroundColor: '#b71c1c', borderRadius: 8, padding: 14 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  container: { flex: 1, padding: 20, backgroundColor: COLORS.background },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 20, marginBottom: 20, ...SHADOW.card },
+  name: { fontFamily: FONTS.display, fontSize: 20, color: COLORS.text, marginBottom: 6 },
+  detail: { fontSize: 14, color: COLORS.textMuted, marginBottom: 4 },
+  historyButton: { backgroundColor: COLORS.primaryLight, borderRadius: RADIUS.md, padding: 14, marginBottom: 12 },
+  historyButtonText: { color: COLORS.primaryDark, textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 13 },
+  button: { backgroundColor: COLORS.danger, borderRadius: RADIUS.md, padding: 14 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 13 },
 });

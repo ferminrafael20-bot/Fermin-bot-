@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Tournament, TournamentGroup, TournamentMatch } from '@/types';
 import { registerForTournament, createPaymentPreference } from '@/services/api';
 import { TournamentsStackParamList } from '@/navigation/TournamentsNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<TournamentsStackParamList, 'TournamentDetail'>;
 
@@ -74,7 +75,7 @@ export default function TournamentDetailScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -143,14 +144,14 @@ export default function TournamentDetailScreen({ route, navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginBottom: 8 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 4 },
-  price: { fontSize: 18, fontWeight: '700', color: '#9e65d6', marginTop: 4, marginBottom: 12 },
-  note: { fontSize: 13, color: '#9e65d6', marginBottom: 12 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14, marginBottom: 16 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  title: { fontFamily: FONTS.display, fontSize: 20, color: COLORS.text, marginBottom: 8 },
+  sectionTitle: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 8 },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 4 },
+  price: { fontFamily: FONTS.display, fontSize: 18, color: COLORS.primaryDark, marginTop: 4, marginBottom: 12 },
+  note: { fontSize: 13, color: COLORS.primaryDark, fontWeight: '600', marginBottom: 12 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 14, marginBottom: 16 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 14 },
 });

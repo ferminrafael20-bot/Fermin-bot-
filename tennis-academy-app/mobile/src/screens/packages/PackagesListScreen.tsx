@@ -6,6 +6,7 @@ import { db } from '@/firebase/config';
 import { ClassPackage } from '@/types';
 import { createPaymentPreference } from '@/services/api';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'Packages'>;
 
@@ -41,7 +42,7 @@ export default function PackagesListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -71,7 +72,7 @@ export default function PackagesListScreen({ navigation }: Props) {
               onPress={() => handleBuy(item)}
             >
               <Text style={styles.buttonText}>
-                {buyingId === item.id ? 'Procesando...' : 'Comprar y pagar'}
+                {buyingId === item.id ? 'Procesando...' : 'COMPRAR'}
               </Text>
             </TouchableOpacity>
           </View>
@@ -82,15 +83,15 @@ export default function PackagesListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  myPackagesButton: { padding: 14, backgroundColor: '#ede3f7' },
-  myPackagesText: { textAlign: 'center', color: '#9e65d6', fontWeight: '600' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  myPackagesButton: { padding: 14, backgroundColor: COLORS.primaryLight },
+  myPackagesText: { textAlign: 'center', color: COLORS.primaryDark, fontFamily: FONTS.displaySemiBold, fontSize: 13 },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  title: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 4 },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  price: { fontFamily: FONTS.display, fontSize: 19, color: COLORS.primaryDark, marginTop: 8, marginBottom: 10 },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 12 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 13 },
 });

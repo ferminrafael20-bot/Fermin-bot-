@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, Image } fro
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '@/context/AuthContext';
 import { AuthStackParamList } from '@/navigation/AuthNavigator';
+import { COLORS, FONTS, RADIUS } from '@/theme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
@@ -65,19 +66,19 @@ export default function LoginScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#fff' },
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: COLORS.surface },
   logo: { width: 96, height: 96, alignSelf: 'center', marginBottom: 12 },
-  title: { fontSize: 28, fontWeight: '700', color: '#9e65d6', textAlign: 'center' },
-  subtitle: { fontSize: 14, color: '#555', textAlign: 'center', marginTop: 8, marginBottom: 32 },
+  title: { fontFamily: FONTS.display, fontSize: 28, color: COLORS.primaryDark, textAlign: 'center' },
+  subtitle: { fontSize: 14, color: COLORS.textMuted, textAlign: 'center', marginTop: 8, marginBottom: 32 },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
+    borderColor: '#ddd',
+    borderRadius: RADIUS.md,
+    padding: 14,
     marginBottom: 14,
     fontSize: 16,
   },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14, marginTop: 8 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600', fontSize: 16 },
-  link: { color: '#9e65d6', textAlign: 'center', marginTop: 20 },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 15, marginTop: 8 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 15 },
+  link: { color: COLORS.primaryDark, textAlign: 'center', marginTop: 20, fontWeight: '600' },
 });

@@ -5,6 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { Product } from '@/types';
 import { StoreStackParamList } from '@/navigation/StoreNavigator';
+import { COLORS, FONTS, RADIUS } from '@/theme';
 
 type Props = NativeStackScreenProps<StoreStackParamList, 'ProductDetail'>;
 
@@ -30,7 +31,7 @@ export default function ProductDetailScreen({ route }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -63,13 +64,13 @@ export default function ProductDetailScreen({ route }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
+  container: { flex: 1, backgroundColor: COLORS.surface },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
   image: { width: '100%', height: 260, backgroundColor: '#eee' },
-  title: { fontSize: 20, fontWeight: '700', marginBottom: 8 },
-  price: { fontSize: 22, fontWeight: '700', color: '#9e65d6', marginBottom: 12 },
-  detail: { fontSize: 14, color: '#555', marginBottom: 4 },
+  title: { fontFamily: FONTS.display, fontSize: 20, color: COLORS.text, marginBottom: 8 },
+  price: { fontFamily: FONTS.display, fontSize: 22, color: COLORS.primaryDark, marginBottom: 12 },
+  detail: { fontSize: 14, color: COLORS.textMuted, marginBottom: 4 },
   sourceNote: { fontSize: 12, color: '#999', marginTop: 8, marginBottom: 20 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600', fontSize: 16 },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 15 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 15 },
 });

@@ -7,6 +7,7 @@ import PackagesListScreen from '@/screens/packages/PackagesListScreen';
 import MyPackagesScreen from '@/screens/packages/MyPackagesScreen';
 import ScheduleFromPackageScreen from '@/screens/packages/ScheduleFromPackageScreen';
 import PaymentCheckoutScreen from '@/screens/payment/PaymentCheckoutScreen';
+import { stackScreenOptions } from './screenOptions';
 
 export type ClassesStackParamList = {
   ClassesList: undefined;
@@ -22,7 +23,7 @@ const Stack = createNativeStackNavigator<ClassesStackParamList>();
 
 export default function ClassesNavigator() {
   return (
-    <Stack.Navigator>
+    <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen name="ClassesList" component={ClassesListScreen} options={{ title: 'Clases disponibles' }} />
       <Stack.Screen name="MyBookings" component={MyBookingsScreen} options={{ title: 'Mis clases' }} />
       <Stack.Screen name="MoveBooking" component={MoveBookingScreen} options={{ title: 'Mover clase' }} />

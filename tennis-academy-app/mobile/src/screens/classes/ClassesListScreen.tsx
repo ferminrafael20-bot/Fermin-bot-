@@ -6,6 +6,7 @@ import { db } from '@/firebase/config';
 import { ClassSlot } from '@/types';
 import { bookClass, createPaymentPreference } from '@/services/api';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'ClassesList'>;
 
@@ -56,7 +57,7 @@ export default function ClassesListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -77,24 +78,31 @@ export default function ClassesListScreen({ navigation }: Props) {
         ListEmptyComponent={<Text style={styles.empty}>No hay clases disponibles por ahora.</Text>}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Text style={styles.title}>{item.title}</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.title}>{item.title}</Text>
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>{item.level.toUpperCase()}</Text>
+              </View>
+            </View>
             <Text style={styles.detail}>{item.date} · {item.startTime}-{item.endTime}</Text>
-            <Text style={styles.detail}>Profesor: {item.coachName} · Nivel: {item.level}</Text>
+            <Text style={styles.detail}>Profesor: {item.coachName}</Text>
             <Text style={styles.detail}>Cupos: {item.bookedBy.length}/{item.capacity}</Text>
-            <Text style={styles.price}>${item.price.toLocaleString('es-CL')}</Text>
-            <TouchableOpacity
-              style={styles.button}
-              disabled={bookingId === item.id}
-              onPress={() => handleBook(item)}
-            >
-              <Text style={styles.buttonText}>
-                {bookingId === item.id
-                  ? 'Procesando...'
-                  : item.bookedBy.length >= item.capacity
-                  ? 'Anotarme a lista de espera'
-                  : 'Reservar y pagar'}
-              </Text>
-            </TouchableOpacity>
+            <View style={styles.row}>
+              <Text style={styles.price}>${item.price.toLocaleString('es-CL')}</Text>
+              <TouchableOpacity
+                style={styles.button}
+                disabled={bookingId === item.id}
+                onPress={() => handleBook(item)}
+              >
+                <Text style={styles.buttonText}>
+                  {bookingId === item.id
+                    ? 'Procesando...'
+                    : item.bookedBy.length >= item.capacity
+                    ? 'LISTA DE ESPERA'
+                    : 'RESERVAR'}
+                </Text>
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       />
@@ -103,17 +111,21 @@ export default function ClassesListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  myBookingsButton: { padding: 14, backgroundColor: '#ede3f7' },
-  myBookingsText: { textAlign: 'center', color: '#9e65d6', fontWeight: '600' },
-  packagesButton: { padding: 14, backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#e0e0e0' },
-  packagesText: { textAlign: 'center', color: '#9e65d6', fontWeight: '600' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  myBookingsButton: { padding: 14, backgroundColor: COLORS.primaryLight },
+  myBookingsText: { textAlign: 'center', color: COLORS.primaryDark, fontFamily: FONTS.displaySemiBold, fontSize: 13 },
+  packagesButton: { padding: 14, backgroundColor: COLORS.surface, borderBottomWidth: 1, borderBottomColor: COLORS.border },
+  packagesText: { textAlign: 'center', color: COLORS.primaryDark, fontFamily: FONTS.displaySemiBold, fontSize: 13 },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 6 },
+  title: { flex: 1, fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text },
+  badge: { backgroundColor: COLORS.primaryLight, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 10 },
+  badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.primaryDark },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
+  price: { fontFamily: FONTS.display, fontSize: 19, color: COLORS.primaryDark },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, paddingVertical: 11, paddingHorizontal: 18 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 12 },
 });

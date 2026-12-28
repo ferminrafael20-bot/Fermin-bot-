@@ -57,7 +57,7 @@ export default function Sidebar() {
         {expanded && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <img src={logo} alt="RD Tennis Academy" style={{ height: 32, width: 'auto' }} />
-            <strong style={{ color: 'var(--color-primary)', fontSize: 14, lineHeight: 1.2 }}>
+            <strong style={{ color: 'var(--color-primary-dark)', fontFamily: 'var(--font-display)', fontSize: 14, lineHeight: 1.2 }}>
               RD Tennis Academy
             </strong>
           </div>
@@ -130,11 +130,11 @@ function navLinkStyle(isActive: boolean, expanded: boolean, isChild = false): Re
     display: 'block',
     padding: isChild ? '8px 12px' : '10px 12px',
     marginBottom: 2,
-    borderRadius: 8,
+    borderRadius: 10,
     fontSize: isChild ? 13 : 14,
     fontWeight: isActive ? 700 : 500,
-    color: isActive ? 'var(--color-primary)' : 'var(--color-text)',
-    background: isActive ? '#e8f5e9' : 'transparent',
+    color: isActive ? 'var(--color-primary-dark)' : 'var(--color-text)',
+    background: isActive ? 'var(--color-primary-light)' : 'transparent',
     textDecoration: 'none',
     textAlign: expanded ? 'left' : 'center',
     whiteSpace: 'nowrap',

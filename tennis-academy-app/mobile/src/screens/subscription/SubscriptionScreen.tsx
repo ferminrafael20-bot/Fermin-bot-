@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { AffiliatedBrand, SubscriptionPlan } from '@/types';
 import { createPaymentPreference, cancelSubscription, changeSubscriptionPlan } from '@/services/api';
 import { SubscriptionStackParamList } from '@/navigation/SubscriptionNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<SubscriptionStackParamList, 'Subscription'>;
 
@@ -90,9 +91,14 @@ export default function SubscriptionScreen({ navigation }: Props) {
           <Text style={styles.sectionTitle}>Planes de suscripcion</Text>
           {PLANS.map((plan) => (
             <View key={plan.id} style={styles.card}>
-              <Text style={styles.title}>{plan.name}</Text>
-              <Text style={styles.detail}>{plan.discount}% de descuento en clases y marcas afiliadas</Text>
-              <Text style={styles.price}>${plan.price.toLocaleString('es-CL')} / mes</Text>
+              <View style={styles.titleRow}>
+                <Text style={styles.title}>{plan.name}</Text>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>{plan.discount}% OFF</Text>
+                </View>
+              </View>
+              <Text style={styles.detail}>Descuento en clases y marcas afiliadas</Text>
+              <Text style={styles.price}>${plan.price.toLocaleString('es-CL')}<Text style={styles.priceUnit}> /mes</Text></Text>
               {profile?.subscriptionActive && profile.subscriptionPlan === plan.id ? (
                 <TouchableOpacity style={styles.dangerButton} onPress={handleCancel}>
                   <Text style={styles.buttonText}>Cancelar mi plan</Text>
@@ -115,7 +121,7 @@ export default function SubscriptionScreen({ navigation }: Props) {
             </View>
           ))}
           <Text style={styles.sectionTitle}>Marcas afiliadas</Text>
-          {loading && <ActivityIndicator color="#9e65d6" />}
+          {loading && <ActivityIndicator color={COLORS.primary} />}
         </View>
       }
       ListEmptyComponent={
@@ -139,14 +145,18 @@ export default function SubscriptionScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
-  sectionTitle: { fontSize: 16, fontWeight: '700', marginTop: 8, marginBottom: 12 },
-  empty: { textAlign: 'center', color: '#777', marginTop: 20 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 8 },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
-  dangerButton: { backgroundColor: '#b71c1c', borderRadius: 8, padding: 10 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  container: { flex: 1, backgroundColor: COLORS.background },
+  sectionTitle: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginTop: 8, marginBottom: 12 },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 20 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 },
+  title: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 4 },
+  badge: { backgroundColor: COLORS.accent, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 10 },
+  badgeText: { fontSize: 10, fontWeight: '700', color: '#141400' },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  price: { fontFamily: FONTS.display, fontSize: 19, color: COLORS.primaryDark, marginTop: 8, marginBottom: 10 },
+  priceUnit: { fontFamily: FONTS.displaySemiBold, fontSize: 12, color: COLORS.textMuted },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 12 },
+  dangerButton: { backgroundColor: COLORS.danger, borderRadius: RADIUS.md, padding: 12 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 13 },
 });

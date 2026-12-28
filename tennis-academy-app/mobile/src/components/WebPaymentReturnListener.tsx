@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Platform, View, ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 import { usePaymentConfirmation } from '@/hooks/usePaymentConfirmation';
+import { COLORS, FONTS, RADIUS } from '@/theme';
 
 const STATUS_MESSAGE: Record<'authorized' | 'failed' | 'timeout', string> = {
   authorized: 'Pago exitoso. Tu pago fue confirmado correctamente.',
@@ -62,9 +63,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 1000,
   },
-  loadingText: { color: '#fff', marginTop: 12, fontWeight: '600' },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 24, maxWidth: 320 },
-  text: { fontSize: 15, color: '#333', marginBottom: 16, textAlign: 'center' },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 12 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  loadingText: { color: '#fff', marginTop: 12, fontFamily: FONTS.displaySemiBold },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 24, maxWidth: 320 },
+  text: { fontSize: 15, color: COLORS.text, marginBottom: 16, textAlign: 'center' },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 12 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold },
 });

@@ -5,6 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { Product } from '@/types';
 import { StoreStackParamList } from '@/navigation/StoreNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<StoreStackParamList, 'StoreList'>;
 
@@ -24,7 +25,7 @@ export default function StoreListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -58,18 +59,18 @@ export default function StoreListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40, paddingHorizontal: 20 },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40, paddingHorizontal: 20 },
   card: {
     flex: 1,
-    backgroundColor: '#fff',
-    borderRadius: 12,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.lg,
     padding: 10,
     margin: 6,
-    elevation: 2,
+    ...SHADOW.card,
   },
-  image: { width: '100%', height: 120, borderRadius: 8, marginBottom: 8, backgroundColor: '#eee' },
-  title: { fontSize: 13, fontWeight: '600', marginBottom: 4 },
-  price: { fontSize: 14, fontWeight: '700', color: '#9e65d6' },
+  image: { width: '100%', height: 120, borderRadius: RADIUS.md, marginBottom: 8, backgroundColor: '#eee' },
+  title: { fontSize: 13, fontFamily: FONTS.displaySemiBold, color: COLORS.text, marginBottom: 4 },
+  price: { fontSize: 14, fontFamily: FONTS.displayBold, color: COLORS.primaryDark },
 });

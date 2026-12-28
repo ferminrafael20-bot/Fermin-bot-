@@ -5,6 +5,7 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { db } from '@/firebase/config';
 import { Tournament } from '@/types';
 import { TournamentsStackParamList } from '@/navigation/TournamentsNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<TournamentsStackParamList, 'TournamentsList'>;
 
@@ -33,7 +34,7 @@ export default function TournamentsListScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -50,14 +51,20 @@ export default function TournamentsListScreen({ navigation }: Props) {
           style={styles.card}
           onPress={() => navigation.navigate('TournamentDetail', { tournamentId: item.id })}
         >
-          <Text style={styles.title}>{item.name}</Text>
-          <Text style={styles.detail}>Nivel: {item.level}</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.title}>{item.name}</Text>
+            <View style={styles.badge}>
+              <Text style={styles.badgeText}>{item.level.toUpperCase()}</Text>
+            </View>
+          </View>
           <Text style={styles.detail}>
             Inscritos: {item.participantIds.length}
             {item.maxParticipants ? `/${item.maxParticipants}` : ''}
           </Text>
-          <Text style={styles.price}>${item.registrationFee.toLocaleString('es-CL')}</Text>
-          <Text style={styles.status}>{STATUS_LABEL[item.status]}</Text>
+          <View style={styles.row}>
+            <Text style={styles.price}>${item.registrationFee.toLocaleString('es-CL')}</Text>
+            <Text style={styles.status}>{STATUS_LABEL[item.status]}</Text>
+          </View>
         </TouchableOpacity>
       )}
     />
@@ -65,12 +72,16 @@ export default function TournamentsListScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  price: { fontSize: 16, fontWeight: '700', color: '#9e65d6', marginTop: 8, marginBottom: 4 },
-  status: { fontSize: 12, color: '#777' },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 6 },
+  title: { flex: 1, fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text },
+  badge: { backgroundColor: COLORS.ink, borderRadius: RADIUS.pill, paddingVertical: 3, paddingHorizontal: 10 },
+  badgeText: { fontSize: 10, fontWeight: '700', color: COLORS.accent },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
+  price: { fontFamily: FONTS.display, fontSize: 18, color: COLORS.primaryDark },
+  status: { fontSize: 12, color: COLORS.textMuted, fontWeight: '600' },
 });

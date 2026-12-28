@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { View, ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { COLORS } from '@/theme';
 
 type Params = { url: string; paymentId: string };
 type Props = NativeStackScreenProps<{ PaymentCheckout: Params }, 'PaymentCheckout'>;
@@ -20,7 +21,7 @@ export default function PaymentCheckoutScreen({ route }: Props) {
 
   return (
     <View style={styles.center}>
-      <ActivityIndicator size="large" color="#9e65d6" />
+      <ActivityIndicator size="large" color={COLORS.primary} />
       <Text style={styles.text}>Redirigiendo a Mercado Pago...</Text>
     </View>
   );

@@ -3,6 +3,7 @@ import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'reac
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useAuth } from '@/context/AuthContext';
 import { AuthStackParamList } from '@/navigation/AuthNavigator';
+import { COLORS, FONTS, RADIUS } from '@/theme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
@@ -69,17 +70,17 @@ export default function RegisterScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#fff' },
-  title: { fontSize: 24, fontWeight: '700', color: '#9e65d6', textAlign: 'center', marginBottom: 32 },
+  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: COLORS.surface },
+  title: { fontFamily: FONTS.display, fontSize: 24, color: COLORS.primaryDark, textAlign: 'center', marginBottom: 32 },
   input: {
     borderWidth: 1,
-    borderColor: '#ccc',
-    borderRadius: 8,
-    padding: 12,
+    borderColor: '#ddd',
+    borderRadius: RADIUS.md,
+    padding: 14,
     marginBottom: 14,
     fontSize: 16,
   },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 14, marginTop: 8 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600', fontSize: 16 },
-  link: { color: '#9e65d6', textAlign: 'center', marginTop: 20 },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 15, marginTop: 8 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 15 },
+  link: { color: COLORS.primaryDark, textAlign: 'center', marginTop: 20, fontWeight: '600' },
 });

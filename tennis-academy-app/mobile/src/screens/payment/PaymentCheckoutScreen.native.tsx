@@ -3,6 +3,7 @@ import { View, ActivityIndicator, StyleSheet, Alert, Text } from 'react-native';
 import { WebView, WebViewNavigation } from 'react-native-webview';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { usePaymentConfirmation } from '@/hooks/usePaymentConfirmation';
+import { COLORS, FONTS } from '@/theme';
 
 type Params = { url: string; paymentId: string };
 type Props = NativeStackScreenProps<{ PaymentCheckout: Params }, 'PaymentCheckout'>;
@@ -58,7 +59,7 @@ export default function PaymentCheckoutScreen({ route, navigation }: Props) {
         startInLoadingState
         renderLoading={() => (
           <View style={styles.center}>
-            <ActivityIndicator size="large" color="#9e65d6" />
+            <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
         )}
       />
@@ -85,5 +86,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  overlayText: { color: '#fff', marginTop: 12, fontWeight: '600' },
+  overlayText: { color: '#fff', marginTop: 12, fontFamily: FONTS.displaySemiBold },
 });

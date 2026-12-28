@@ -6,6 +6,7 @@ import { db } from '@/firebase/config';
 import { useAuth } from '@/context/AuthContext';
 import { UserPackage } from '@/types';
 import { ClassesStackParamList } from '@/navigation/ClassesNavigator';
+import { COLORS, FONTS, RADIUS, SHADOW } from '@/theme';
 
 type Props = NativeStackScreenProps<ClassesStackParamList, 'MyPackages'>;
 
@@ -29,7 +30,7 @@ export default function MyPackagesScreen({ navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#9e65d6" />
+        <ActivityIndicator size="large" color={COLORS.primary} />
       </View>
     );
   }
@@ -72,14 +73,14 @@ export default function MyPackagesScreen({ navigation }: Props) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f5f5f5' },
+  container: { flex: 1, backgroundColor: COLORS.background },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  empty: { textAlign: 'center', color: '#777', marginTop: 40 },
-  card: { backgroundColor: '#fff', borderRadius: 12, padding: 16, marginBottom: 14, elevation: 2 },
-  title: { fontSize: 16, fontWeight: '700', marginBottom: 4 },
-  detail: { fontSize: 13, color: '#555', marginBottom: 2 },
-  status: { fontSize: 13, fontWeight: '700', color: '#9e65d6', marginTop: 6, marginBottom: 8 },
-  statusExpired: { color: '#b71c1c' },
-  button: { backgroundColor: '#9e65d6', borderRadius: 8, padding: 10 },
-  buttonText: { color: '#fff', textAlign: 'center', fontWeight: '600' },
+  empty: { textAlign: 'center', color: COLORS.textMuted, marginTop: 40 },
+  card: { backgroundColor: COLORS.surface, borderRadius: RADIUS.lg, padding: 18, marginBottom: 14, ...SHADOW.card },
+  title: { fontFamily: FONTS.displayBold, fontSize: 16, color: COLORS.text, marginBottom: 4 },
+  detail: { fontSize: 13, color: COLORS.textMuted, marginBottom: 2 },
+  status: { fontSize: 13, fontWeight: '700', color: COLORS.primaryDark, marginTop: 6, marginBottom: 8 },
+  statusExpired: { color: COLORS.danger },
+  button: { backgroundColor: COLORS.primary, borderRadius: RADIUS.md, padding: 12 },
+  buttonText: { color: '#fff', textAlign: 'center', fontFamily: FONTS.displaySemiBold, fontSize: 13 },
 });
