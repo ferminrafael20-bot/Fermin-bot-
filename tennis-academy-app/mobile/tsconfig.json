@@ -1,0 +1,15 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    // Metro resuelve .native.tsx/.web.tsx por plataforma en tiempo de build; tsc no lo
+    // sabe hacer solo, asi que esto le dice que pruebe el sufijo ".native" primero (el
+    // build que mas importa chequear) y si no existe, el archivo sin sufijo.
+    "moduleSuffixes": [".native", ""]
+  },
+  "include": ["src", "App.tsx"]
+}

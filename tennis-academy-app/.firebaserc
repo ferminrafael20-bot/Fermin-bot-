@@ -1,0 +1,13 @@
+{
+  "projects": {
+    "default": "rd-tennis-academy"
+  },
+  "targets": {
+    "rd-tennis-academy": {
+      "hosting": {
+        "admin": ["rd-tennis-academy"],
+        "app": ["rd-tennis-academy-app"]
+      }
+    }
+  }
+}
